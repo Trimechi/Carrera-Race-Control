@@ -67,7 +67,7 @@ export const it: Messages = {
   'voice.privacy': 'La registrazione viene inviata al provider IA configurato per trasformarla in testo.',
   'voice.unsupported': "Questo browser non può registrare l'audio.",
   'voice.mic_error': 'Il microfono non è disponibile (assente o permesso negato).',
-  'app.title': 'Carrera Race Control',
+  'app.title': 'Giebelring',
   'app.connecting': 'Connessione al backend…',
   'app.offline': 'Backend non raggiungibile',
 

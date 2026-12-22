@@ -67,7 +67,7 @@ export const en = {
   'voice.unsupported': 'This browser cannot record audio.',
   'voice.mic_error': 'The microphone is not available (no microphone, or permission denied).',
 
-  'app.title': 'Carrera Race Control',
+  'app.title': 'Giebelring',
   'app.connecting': 'Connecting to backend…',
   'app.offline': 'Backend offline',
 

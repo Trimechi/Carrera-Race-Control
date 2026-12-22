@@ -68,7 +68,7 @@ export const de: Messages = {
   'voice.unsupported': 'Dieser Browser kann keinen Ton aufnehmen.',
   'voice.mic_error': 'Das Mikrofon ist nicht verfügbar (kein Mikrofon vorhanden oder Zugriff verweigert).',
 
-  'app.title': 'Carrera Race Control',
+  'app.title': 'Giebelring',
   'app.connecting': 'Verbindung zum Server…',
   'app.offline': 'Server nicht erreichbar',
 
