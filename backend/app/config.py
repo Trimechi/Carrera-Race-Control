@@ -35,6 +35,8 @@ class AppConfig(BaseSettings):
     elevenlabs_api_key: SecretStr | None = None
     elevenlabs_voice_id: str | None = None
     elevenlabs_model_id: str | None = None  # None -> the TTS client's default (Flash v2.5)
+    # auto: ElevenLabs when its key is set, otherwise the local Piper voices in DATA_DIR/piper.
+    tts_provider: Literal["auto", "elevenlabs", "piper"] = "auto"
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-haiku-5-5"
     # Vision model that turns a photo of the track into a map (POST /api/layouts/from-photo).
@@ -49,7 +51,7 @@ class AppConfig(BaseSettings):
 
     track_mode: TrackMode = "simulator"
     track_address: str | None = None
-    commentary_lang: Literal["en", "it"] = "it"  # default for a fresh settings DB
+    commentary_lang: Literal["en", "it", "de"] = "it"  # default for a fresh settings DB
 
     data_dir: Path = BACKEND_DIR / "data"  # SQLite file + TTS cache
     sim_cars: int = Field(default=4, ge=1, le=6)
@@ -84,6 +86,10 @@ class AppConfig(BaseSettings):
     @property
     def tts_cache_dir(self) -> Path:
         return self.data_dir / "tts_cache"
+
+    @property
+    def piper_dir(self) -> Path:
+        return self.data_dir / "piper"
 
     @property
     def avatars_dir(self) -> Path:

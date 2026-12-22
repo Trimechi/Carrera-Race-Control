@@ -1,10 +1,12 @@
 import type { Language } from './types'
 
+const LOCALES: Record<Language, string> = { en: 'en-GB', it: 'it-IT', de: 'de-DE' }
+
 function sep(lang: Language): string {
-  return lang === 'it' ? ',' : '.'
+  return lang === 'en' ? '.' : ','
 }
 
-/** ms -> "7.342" under a minute, "1:12.340" above. Italian uses a decimal comma. */
+/** ms -> "7.342" under a minute, "1:12.340" above. Italian and German use a decimal comma. */
 export function formatLapTime(ms: number | null | undefined, lang: Language = 'en'): string {
   if (ms == null) return '–'
   const total = Math.max(0, Math.round(ms))
@@ -36,12 +38,12 @@ export function formatDateTime(iso: string | null | undefined, lang: Language): 
   if (!iso) return '–'
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB', {
+  return d.toLocaleString(LOCALES[lang], {
     dateStyle: 'medium',
     timeStyle: 'short',
   })
 }
 
 export function formatInt(n: number, lang: Language): string {
-  return n.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB')
+  return n.toLocaleString(LOCALES[lang])
 }

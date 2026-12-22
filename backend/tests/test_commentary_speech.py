@@ -65,3 +65,32 @@ def test_positions():
 
 def test_unknown_language_falls_back_to_italian():
     assert say_number(3, "xx") == "tre"
+
+
+@pytest.mark.parametrize(
+    ("ms", "expected"),
+    [
+        (72_340, "eine Minute zwölf Komma drei vier Sekunden"),
+        (7_300, "sieben Komma drei Sekunden"),
+        (5_010, "fünf Komma null eins Sekunden"),
+        (1_000, "eine Sekunde"),
+        (1_500, "eins Komma fünf Sekunden"),
+        (61_000, "eine Minute eine Sekunde"),
+        (120_000, "zwei Minuten"),
+        (870, "null Komma acht sieben Sekunden"),
+        (59_999, "eine Minute"),
+    ],
+)
+def test_lap_time_de(ms, expected):
+    assert say_lap_time(ms, "de") == expected
+    assert say_gap(ms, "de") == expected
+
+
+def test_numbers_de():
+    numbers = (0, 1, 16, 17, 21, 30, 101, 121, 1001, 21_000, 101_000)
+    assert [say_number(n, "de") for n in numbers] == [
+        "null", "eins", "sechzehn", "siebzehn", "einundzwanzig", "dreißig", "einhunderteins",
+        "einhunderteinundzwanzig", "eintausendeins", "einundzwanzigtausend",
+        "einhunderteintausend",
+    ]  # fmt: skip
+    assert say_position(2, "de") == "zwei"  # "Platz zwei"

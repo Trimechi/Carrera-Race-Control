@@ -39,6 +39,7 @@ export function LanguageSwitcher() {
     >
       <option value="en">EN</option>
       <option value="it">IT</option>
+      <option value="de">DE</option>
     </select>
   )
 }

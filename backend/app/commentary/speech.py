@@ -1,7 +1,7 @@
-"""Verbalisation helpers (Italian and English): numbers, lap times, gaps, ordinals.
+"""Verbalisation helpers (Italian, English and German): numbers, lap times, gaps, ordinals.
 
 The output is meant to be read by a TTS voice, so everything is spelled out.
-Every public helper takes a `lang` ("it" default, or "en"). Adding a language means
+Every public helper takes a `lang` ("it" default, "en" or "de"). Adding a language means
 adding its private implementation functions and an entry in `_IMPL`.
 """
 
@@ -181,6 +181,66 @@ def _en_say_gap(ms: int) -> str:
     return _en_say_lap_time(ms)
 
 
+# --------------------------------------------------------------------------- German
+
+_DE_UNITS = [
+    "null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn",
+    "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn",
+    "neunzehn",
+]  # fmt: skip
+_DE_TENS = {
+    2: "zwanzig", 3: "dreißig", 4: "vierzig", 5: "fünfzig",
+    6: "sechzig", 7: "siebzig", 8: "achtzig", 9: "neunzig",
+}  # fmt: skip
+
+
+def _de_stem(n: int) -> str:
+    """1..999 as the first part of a compound: "ein" instead of "eins" ("eintausend")."""
+    word = _de_below_thousand(n)
+    return word[:-1] if word.endswith("eins") else word
+
+
+def _de_below_thousand(n: int) -> str:
+    hundreds, rest = divmod(n, 100)
+    head = f"{_de_stem(hundreds)}hundert" if hundreds else ""
+    if rest == 0:
+        return head or _DE_UNITS[0]
+    if rest < 20:
+        return head + _DE_UNITS[rest]
+    tens, unit = divmod(rest, 10)
+    return head + (f"{_de_stem(unit)}und" if unit else "") + _DE_TENS[tens]
+
+
+def _de_say_number(n: int) -> str:
+    if n < 0:
+        return "minus " + _de_say_number(-n)
+    if n >= 1_000_000:
+        return str(n)
+    if n < 1000:
+        return _de_below_thousand(n)
+    thousands, rest = divmod(n, 1000)
+    return f"{_de_stem(thousands)}tausend" + (_de_below_thousand(rest) if rest else "")
+
+
+def _de_say_lap_time(ms: int) -> str:
+    total_cs = max(0, round(ms / 10))
+    minutes, rem = divmod(total_cs, 6000)
+    seconds, cs = divmod(rem, 100)
+    head = ""
+    if minutes:
+        head = "eine Minute" if minutes == 1 else f"{_de_say_number(minutes)} Minuten"
+        if not seconds and not cs:
+            return head
+        head += " "
+    if seconds == 1 and not cs:
+        return f"{head}eine Sekunde"
+    text = _de_say_number(seconds)
+    if cs:
+        digits = f"{cs:02d}".rstrip("0")
+        text += " Komma " + " ".join(_DE_UNITS[int(d)] for d in digits)
+    return f"{head}{text} Sekunden"
+
+
 _IMPL: dict[str, dict[str, Callable]] = {
     "it": {
         "number": _it_say_number,
@@ -193,6 +253,12 @@ _IMPL: dict[str, dict[str, Callable]] = {
         "position": _en_say_position,
         "lap_time": _en_say_lap_time,
         "gap": _en_say_gap,
+    },
+    "de": {
+        "number": _de_say_number,
+        "position": _de_say_number,  # used as "Platz zwei", which needs no inflection
+        "lap_time": _de_say_lap_time,
+        "gap": _de_say_lap_time,
     },
 }
 
@@ -207,7 +273,7 @@ def say_number(n: int, lang: str = "it") -> str:
 
 
 def say_position(n: int, lang: str = "it") -> str:
-    """Ordinal for a race position: 1 -> "primo" / "first"."""
+    """Ordinal for a race position: 1 -> "primo" / "first" ("eins" in German)."""
     return _impl(lang, "position")(n)
 
 
@@ -216,6 +282,7 @@ def say_lap_time(ms: int, lang: str = "it") -> str:
 
     it: 72_340 -> "un minuto e dodici e trentaquattro"; 5_870 -> "cinque secondi e ottantasette"
     en: 72_340 -> "one minute twelve point three four seconds"; 7_300 -> "seven point three seconds"
+    de: 72_340 -> "eine Minute zwölf Komma drei vier Sekunden"
     """
     return _impl(lang, "lap_time")(ms)
 

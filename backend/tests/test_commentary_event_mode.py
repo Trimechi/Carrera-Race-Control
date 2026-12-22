@@ -50,7 +50,7 @@ def session_state(kind: SessionKind = SessionKind.RACE, name: str = "Final"):
 # --------------------------------------------------------------------------- templates
 
 
-@pytest.mark.parametrize("lang", ["en", "it"])
+@pytest.mark.parametrize("lang", ["en", "it", "de"])
 @pytest.mark.parametrize(
     ("event", "key"),
     [
@@ -76,7 +76,7 @@ def test_false_start_ignore_is_silent():
     assert cands(FalseStart(address=0, action="ignore")) == []
 
 
-@pytest.mark.parametrize("lang", ["en", "it"])
+@pytest.mark.parametrize("lang", ["en", "it", "de"])
 @pytest.mark.parametrize(
     ("kind", "key"),
     [
@@ -154,7 +154,7 @@ def test_mentions_any_is_case_insensitive_whole_word():
 
 
 def test_tone_selects_style_and_keeps_the_facts_rule():
-    for lang in ("en", "it"):
+    for lang in ("en", "it", "de"):
         assert build_system_prompt(lang) == _PROMPTS[lang]  # no event: unchanged
         prompt = build_system_prompt(lang, "technical")
         assert prompt.startswith(_PROMPTS[lang])  # "use ONLY the facts" kept

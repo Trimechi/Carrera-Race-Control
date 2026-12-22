@@ -14,6 +14,7 @@ describe('formatLapTime', () => {
   })
   it('uses a decimal comma in Italian', () => {
     expect(formatLapTime(7342, 'it')).toBe('7,342')
+    expect(formatLapTime(7342, 'de')).toBe('7,342')
     expect(formatLapTime(72340, 'it')).toBe('1:12,340')
   })
   it('handles null', () => {

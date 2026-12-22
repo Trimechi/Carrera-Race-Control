@@ -1,5 +1,6 @@
 import type {
   ConnectionInfo,
+  Language,
   RaceConfig,
   RaceDetail,
   RaceState,
@@ -130,7 +131,7 @@ export const api = {
   armNextCrossing: (driver_id: string) =>
     request<{ armed: boolean }>('POST', '/api/event/assign-next-crossing', { driver_id }),
   cancelNextCrossing: () => request<{ armed: boolean }>('DELETE', '/api/event/assign-next-crossing'),
-  transcribe: (body: { audio_base64: string; media_type: string; language: 'en' | 'it' }) =>
+  transcribe: (body: { audio_base64: string; media_type: string; language: Language }) =>
     request<{ text: string; name_guess: string | null }>('POST', '/api/event/transcribe', body),
   programs: () => request<{ programs: EventProgram[] }>('GET', '/api/programs'),
   saveProgram: (p: EventProgram) =>
@@ -149,7 +150,7 @@ export const api = {
     image_base64: string
     media_type: 'image/jpeg' | 'image/png' | 'image/webp'
     name: string
-    language: 'en' | 'it'
+    language: Language
   }) => request<LayoutDraft>('POST', '/api/layouts/from-photo', body),
   // ---- controller settings, pairing, garage (docs/PROTOCOL.md "Roadmap wave 2")
   controllers: () => request<{ controllers: ControllerStatus[] }>('GET', '/api/controllers'),

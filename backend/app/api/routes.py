@@ -34,7 +34,7 @@ class PhotoRequest(BaseModel):
     image_base64: str
     media_type: Literal["image/jpeg", "image/png", "image/webp"]
     name: Annotated[str, Field(min_length=1, max_length=40)]
-    language: Literal["en", "it"] = "en"
+    language: Literal["en", "it", "de"] = "en"
 
 
 class Keys(BaseModel):
@@ -303,10 +303,11 @@ async def delete_record(request: Request, layout: str) -> dict[str, Any]:
 
 @router.get("/api/commentary/{line_id}/audio")
 async def commentary_audio(request: Request, line_id: str) -> StreamingResponse:
-    stream = controller(request).director.audio_stream(line_id)
+    ctl = controller(request)
+    stream = ctl.director.audio_stream(line_id)
     if stream is None:
         raise ControllerError(404, "No audio for this line", "audio_not_found")
-    return StreamingResponse(stream, media_type="audio/mpeg")
+    return StreamingResponse(stream, media_type=getattr(ctl.tts, "media_type", "audio/mpeg"))
 
 
 @router.post("/api/commentary/mute")

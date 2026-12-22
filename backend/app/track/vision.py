@@ -34,7 +34,7 @@ VisionCode = Literal["llm_unavailable", "photo_unrecognised", "image_too_large",
 Provider = Literal["anthropic", "openai"]
 MediaType = Literal["image/jpeg", "image/png", "image/webp"]
 
-_LANGUAGE_NAMES = {"en": "English", "it": "Italian"}
+_LANGUAGE_NAMES = {"en": "English", "it": "Italian", "de": "German"}
 
 PROMPT = (
     "The image is a photo or drawing of a slot car (Carrera) race track. Find the closed "

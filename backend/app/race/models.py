@@ -473,13 +473,14 @@ class Verbosity(StrEnum):
     HIGH = "high"
 
 
-Language = Literal["en", "it"]
+Language = Literal["en", "it", "de"]
 
 
 class CommentarySettings(BaseModel):
     enabled: bool = True
     language: Language = "it"
-    voice_id: str | None = None  # None -> ELEVENLABS_VOICE_ID from .env
+    # None -> ELEVENLABS_VOICE_ID from .env, or the first Piper voice of the language
+    voice_id: str | None = None
     verbosity: Verbosity = Verbosity.NORMAL
     tts_enabled: bool = True
     llm_enabled: bool = False

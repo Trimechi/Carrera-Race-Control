@@ -10,7 +10,7 @@ import { useStore } from '../lib/store'
 import type { CommentarySettings, IncidentRules, Language, PitRules, Settings, Verbosity } from '../lib/types'
 
 const input = 'rounded-md border border-line bg-panel-2 px-3 py-2'
-const LANGS: Language[] = ['en', 'it']
+const LANGS: Language[] = ['en', 'it', 'de']
 const VERBOSITY: Verbosity[] = ['low', 'normal', 'high']
 
 function Field({ label, children }: { label: string; children: ReactNode }) {

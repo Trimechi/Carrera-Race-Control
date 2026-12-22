@@ -2,7 +2,7 @@
 
 Local race control for a Carrera Digital 124/132 slot car track. It talks to the Control Unit (CU) over Bluetooth LE (or serial), turns the raw timing data into laps, positions and race events, shows them in a live web dashboard, and has an AI commentator that speaks the action through ElevenLabs text to speech.
 
-Everything also works without a track thanks to a built-in simulator. The interface and the commentary are available in English and Italian.
+Everything also works without a track thanks to a built-in simulator. The interface and the commentary are available in English, Italian and German.
 
 This is an unofficial tool. See the [trademark notice](#trademarks).
 
@@ -29,7 +29,7 @@ Desktop builds are attached to every [release](https://github.com/Fabrimat/Carre
 - **Responsive**: 16:9 control panel, ultrawide and 4K layouts, tablets, and a phone "pit wall".
 - Race history with CSV and JSON export; raw session recording and replay.
 - Robust connection handling: reconnect with backoff, clear error messages (for example "close the Carrera app").
-- Interface and commentary in English and Italian. A built-in simulator for everything without a track.
+- Interface and commentary in English, Italian and German. A built-in simulator for everything without a track.
 
 ## Screenshots
 
@@ -204,11 +204,12 @@ Set variables in the environment or in a `.env` file at the repo root or in `bac
 | `ELEVENLABS_API_KEY` | none | Enables spoken commentary. Without it the commentary is text only. |
 | `ELEVENLABS_VOICE_ID` | none | Default voice (can be overridden in Settings). |
 | `ELEVENLABS_MODEL_ID` | `eleven_flash_v2_5` | TTS model override. |
+| `TTS_PROVIDER` | `auto` | `auto`, `elevenlabs` or `piper`. `auto` uses ElevenLabs when its key is set, otherwise local Piper voices. |
 | `ANTHROPIC_API_KEY` | none | Enables LLM written color lines (turn them on in Settings). |
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Model used for those lines. |
 | `TRACK_MODE` | `simulator` | `simulator`, `ble` or `serial`. Only the simulator connects automatically. If unset, the mode last used in the UI is kept. |
 | `TRACK_ADDRESS` | none | BLE address (or UUID on macOS) or serial port (`COM3`, `/dev/ttyUSB0`). |
-| `COMMENTARY_LANG` | `it` | Commentary language for a fresh settings database (`it` or `en`). Afterwards change it in Settings. |
+| `COMMENTARY_LANG` | `it` | Commentary language for a fresh settings database (`it`, `en` or `de`). Afterwards change it in Settings. |
 | `DATA_DIR` | `backend/data` | SQLite database and TTS audio cache. |
 | `SIM_CARS` | `4` | Simulated cars (1 to 6). |
 | `SIM_TIME_SCALE` | `1.0` | Simulator speed factor. |
@@ -222,8 +223,9 @@ The API has no authentication: it is meant to listen on `127.0.0.1` only (the de
 
 ## Commentary
 
-- **Language**: English or Italian, chosen independently of the UI language in Settings. Lines are built from several variants per event and spoken in natural form (times and gaps are verbalised, not read as raw milliseconds).
+- **Language**: English, Italian or German, chosen independently of the UI language in Settings. Lines are built from several variants per event and spoken in natural form (times and gaps are verbalised, not read as raw milliseconds).
 - **Voice**: ElevenLabs streaming TTS, default model Flash v2.5 (`eleven_flash_v2_5`, lowest latency, multilingual). Static phrases are cached on disk under `DATA_DIR/tts_cache`.
+- **Local voice with Piper**: free and offline, no key. In `backend/`: `uv sync --extra piper`, then `uv run python -m piper.download_voices --data-dir data/piper de_DE-thorsten-medium`. The voice whose name starts with the commentary language is used (`de_...` for German); with several, put the name of one in "Voice ID". `piper-tts` is GPL-3.0 and therefore an optional extra. Budgets do not apply.
 - **Budgets**: a session and a monthly character budget (Settings). Over budget, or on any TTS error such as a missing key or rate limiting, the commentary silently falls back to text only.
 - **LLM (optional)**: with `ANTHROPIC_API_KEY` and "AI-written lines" enabled, every line is written live by an Anthropic Haiku model from the race situation (one short sentence, only the given facts), with the templates as instant fallback on timeout, error or rate limit. Fresh installs with a key get it enabled; existing installs must tick "AI-written lines (LLM)" in Settings once.
 - **Audio output**: "This browser" streams the audio to the page (click anywhere once to allow audio, browsers block autoplay). "Server speakers" plays on the machine running the backend through `ffplay`; install FFmpeg and make sure `ffplay` is on the `PATH`, otherwise the app logs it and uses the browser.
@@ -231,7 +233,7 @@ The API has no authentication: it is meant to listen on `127.0.0.1` only (the de
 
 ## Interface language
 
-Use the EN/IT switcher in the header. The choice is stored in the settings. The backend sends codes, not UI strings, and the frontend translates them (`frontend/src/i18n/`). Backend error `detail` messages are in English.
+Use the EN/IT/DE switcher in the header. The choice is stored in the settings. The backend sends codes, not UI strings, and the frontend translates them (`frontend/src/i18n/`). Backend error `detail` messages are in English.
 
 ## Testing
 
@@ -281,7 +283,7 @@ backend/
     api/                   REST routes and the WebSocket hub
     track/                 TrackInterface, carreralib adapter, simulator, scan, console, record/replay
     race/                  models, race engine, SQLite store, CSV/JSON export
-    commentary/            events, templates (en/it), director, LLM writer, ElevenLabs TTS
+    commentary/            events, templates (en/it/de), director, LLM writer, ElevenLabs and Piper TTS
   scripts/simulate.py      console simulator run
   tests/                   pytest, including hypothesis property tests and session replay
 frontend/

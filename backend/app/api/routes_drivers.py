@@ -44,7 +44,7 @@ class ArmRequest(BaseModel):
 class TranscribeRequest(BaseModel):
     audio_base64: str
     media_type: str
-    language: Literal["en", "it"] = "en"
+    language: Literal["en", "it", "de"] = "en"
 
 
 def _decoded_size_cap(limit: int) -> int:

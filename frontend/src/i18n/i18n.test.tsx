@@ -3,21 +3,22 @@ import { render, screen } from '@testing-library/react'
 import { detectLanguage, translate } from './index'
 import { en } from './en'
 import { it as itDict } from './it'
+import { de as deDict } from './de'
 import { StartLights } from '../components/StartLights'
 import { RaceClock } from '../components/RaceClock'
 import { useStore } from '../lib/store'
 import { raceState } from '../test/fixtures'
 
-describe('dictionaries', () => {
-  it('en and it have identical key sets', () => {
-    expect(Object.keys(itDict).sort()).toEqual(Object.keys(en).sort())
+describe.each([['it', itDict], ['de', deDict]] as const)('dictionary %s', (_lang, dict) => {
+  it('has the same keys as en', () => {
+    expect(Object.keys(dict).sort()).toEqual(Object.keys(en).sort())
   })
 
   it('has no empty values and matching {placeholders}', () => {
     const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',')
     for (const k of Object.keys(en) as (keyof typeof en)[]) {
-      expect(itDict[k], k).not.toBe('')
-      expect(ph(itDict[k]), k).toBe(ph(en[k]))
+      expect(dict[k], k).not.toBe('')
+      expect(ph(dict[k]), k).toBe(ph(en[k]))
     }
   })
 })
@@ -35,6 +36,7 @@ describe('translate', () => {
   })
   it('detects the browser language', () => {
     expect(detectLanguage('it-IT')).toBe('it')
+    expect(detectLanguage('de-DE')).toBe('de')
     expect(detectLanguage('en-US')).toBe('en')
     expect(detectLanguage(undefined)).toBe('en')
   })
@@ -50,6 +52,14 @@ describe('components follow the UI language', () => {
     render(<RaceClock race={raceState({ phase: 'paused' })} />)
     expect(screen.getByTestId('phase-badge')).toHaveTextContent('Safety car')
     expect(screen.getByText('Tempo gara')).toBeInTheDocument()
+  })
+
+  it('renders in German', () => {
+    useStore.setState({ language: 'de' })
+    render(<StartLights light={8} />)
+    expect(screen.getByText('Fehlstart')).toBeInTheDocument()
+    render(<RaceClock race={raceState({ phase: 'paused' })} />)
+    expect(screen.getByText('Rennzeit')).toBeInTheDocument()
   })
 
   it('renders in English', () => {

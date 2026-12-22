@@ -52,6 +52,7 @@ def _name(address: int, cars: dict[int, CarConfig]) -> str:
 _FUEL_WORDS = {
     "it": ("quasi a secco", "riserva", "metà", "pieno"),
     "en": ("almost empty", "low", "half", "full"),
+    "de": ("fast leer", "Reserve", "halb voll", "voll"),
 }
 _FUEL_FULL_FROM = 12
 

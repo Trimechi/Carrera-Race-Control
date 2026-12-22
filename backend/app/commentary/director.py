@@ -502,7 +502,9 @@ class CommentaryDirector:
                 return None
             voice = settings.voice_id
             cacheable = cand.cacheable and text == cand.text
-            free = cacheable and tts.is_cached(text, voice_id=voice)
+            free = getattr(tts, "free", False) or (
+                cacheable and tts.is_cached(text, voice_id=voice)
+            )
             if not free and (self._budget is None or not self._budget.consume(len(text))):
                 if self._budget is not None:
                     log.info("TTS budget exhausted, text only")
@@ -554,12 +556,13 @@ class CommentaryDirector:
         self._refine_duration(buf)
 
     def _refine_duration(self, buf: _AudioBuffer) -> None:
-        """Once the whole mp3 is known, use its real length as the busy duration."""
+        """Once the whole clip is known, use its real length as the busy duration."""
         cur = self._current
-        if not self._bps or cur is None or self._audio.get(cur.line.id) is not buf or buf.failed:
+        bps = getattr(self._tts, "bytes_per_second", None) or self._bps
+        if not bps or cur is None or self._audio.get(cur.line.id) is not buf or buf.failed:
             return
         if buf.size:
-            cur.busy_until = cur.started + buf.size / self._bps
+            cur.busy_until = cur.started + buf.size / bps
 
     async def _emit(self, item: _Queued, text: str, source: str) -> CommentaryLine | None:
         cand = item.candidate

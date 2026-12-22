@@ -58,6 +58,7 @@ from app.commentary.stt import (
     guess_driver,
 )
 from app.commentary.tts import DEFAULT_MODEL_ID, BudgetTracker, ElevenLabsTTS, TTSClient
+from app.commentary.tts_piper import PiperTTS
 from app.config import AppConfig, TrackMode
 from app.logos import MEDIA_TYPES, LogoStore
 from app.race.bundle import null_unknown_logos
@@ -134,6 +135,7 @@ SEEDED_COUNTER = "settings:seeded"
 FALLBACK_NOTES = {
     "en": "OpenAI is selected but has no API key: this photo was read by Anthropic.",
     "it": "OpenAI è selezionato ma senza chiave API: questa foto è stata letta da Anthropic.",
+    "de": "OpenAI ist gewählt, hat aber keinen API-Schlüssel: Anthropic hat das Foto gelesen.",
 }
 
 _ACTIVE = (RacePhase.STARTING, RacePhase.RUNNING, RacePhase.PAUSED)
@@ -410,6 +412,11 @@ class RaceController:
         return settings
 
     def _default_tts(self) -> TTSClient:
+        provider = self.config.tts_provider
+        if provider == "piper" or (provider == "auto" and not self.config.has_elevenlabs_key()):
+            piper = PiperTTS(self.config.piper_dir, self.settings.commentary.language)
+            piper.warm_up()
+            return piper
         key = self.config.elevenlabs_api_key
         return ElevenLabsTTS(
             api_key=key.get_secret_value() if key is not None else None,
@@ -1252,7 +1259,7 @@ class RaceController:
         self._apply_idle_config()
         self.director.update_settings(settings.commentary)
         self._refresh_writer()
-        if isinstance(self.tts, ElevenLabsTTS):
+        if isinstance(self.tts, ElevenLabsTTS | PiperTTS):
             self.tts.language_code = settings.commentary.language
         self._save_settings()
         self._mark_dirty()

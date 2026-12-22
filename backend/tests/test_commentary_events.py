@@ -4,7 +4,7 @@ from string import Formatter
 
 import pytest
 
-from app.commentary import templates_en, templates_it
+from app.commentary import templates_de, templates_en, templates_it
 from app.commentary.events import LANGUAGES, TemplateBook, candidates
 from app.race.models import (
     BestLap,
@@ -33,9 +33,10 @@ def cands(event, verbosity=Verbosity.NORMAL, lang="it", st=None, book=None):
     return candidates(event, st or state(), CARS, verbosity, lang, book or TemplateBook())
 
 
-def test_both_languages_cover_same_keys_with_3_to_5_variants():
+def test_all_languages_cover_same_keys_with_3_to_5_variants():
     assert set(templates_it.TEMPLATES) == set(templates_en.TEMPLATES)
-    for module in (templates_it, templates_en):
+    assert set(templates_de.TEMPLATES) == set(templates_en.TEMPLATES)
+    for module in (templates_it, templates_en, templates_de):
         for key, variants in module.TEMPLATES.items():
             assert 3 <= len(variants) <= 5, (module.__name__, key)
 

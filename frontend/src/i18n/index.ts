@@ -1,8 +1,9 @@
 import { en } from './en'
 import { it } from './it'
+import { de } from './de'
 import type { Language } from '../lib/types'
 
-/** Message dictionary shape: every key of `en` maps to a string. `it` must match it. */
+/** Message dictionary shape: every key of `en` maps to a string. `it` and `de` must match it. */
 export type Messages = { [K in keyof typeof en]: string }
 
 type PluralBase<K> = K extends `${infer B}_other` ? B : never
@@ -11,15 +12,16 @@ export type TKey = Exclude<keyof Messages, `${string}_one` | `${string}_other`> 
 
 export type Params = Record<string, string | number>
 
-export const dictionaries: Record<Language, Messages> = { en, it }
+export const dictionaries: Record<Language, Messages> = { en, it, de }
 
 export function detectLanguage(nav: string | undefined = globalThis.navigator?.language): Language {
-  return nav && nav.toLowerCase().startsWith('it') ? 'it' : 'en'
+  const code = nav?.toLowerCase().slice(0, 2)
+  return code === 'it' || code === 'de' ? code : 'en'
 }
 
 /**
  * Translate `key` with `{param}` interpolation. When `params.count` is given and
- * `${key}_one` / `${key}_other` exist, the plural form is picked (en/it share
+ * `${key}_one` / `${key}_other` exist, the plural form is picked (en/it/de share
  * the one/other rule: exactly 1 is singular).
  */
 export function translate(lang: Language, key: TKey, params?: Params): string {

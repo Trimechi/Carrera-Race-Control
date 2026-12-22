@@ -332,6 +332,7 @@ export const it: Messages = {
 
   'language.en': 'English',
   'language.it': 'Italiano',
+  'language.de': 'Deutsch',
 
   'verbosity.low': 'Bassa',
   'verbosity.normal': 'Normale',

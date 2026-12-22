@@ -1,6 +1,6 @@
 // Mirrors backend/app/race/models.py and docs/PROTOCOL.md. Times are integer ms.
 
-export type Language = 'en' | 'it'
+export type Language = 'en' | 'it' | 'de'
 export type RaceMode = 'practice' | 'laps' | 'timed'
 export type RacePhase = 'idle' | 'starting' | 'running' | 'paused' | 'finished'
 export type Verbosity = 'low' | 'normal' | 'high'

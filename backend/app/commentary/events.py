@@ -17,7 +17,7 @@ from string import Formatter
 from types import ModuleType
 from typing import Any
 
-from app.commentary import speech, templates_en, templates_it
+from app.commentary import speech, templates_de, templates_en, templates_it
 from app.race.models import (
     BestLap,
     CarConfig,
@@ -47,7 +47,11 @@ from app.race.models import (
     Verbosity,
 )
 
-LANGUAGES: dict[str, ModuleType] = {"it": templates_it, "en": templates_en}
+LANGUAGES: dict[str, ModuleType] = {
+    "it": templates_it,
+    "en": templates_en,
+    "de": templates_de,
+}
 DEFAULT_LANGUAGE = "it"
 
 # NORMAL verbosity: the leader's routine lap is commented every N laps.

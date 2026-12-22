@@ -1,4 +1,4 @@
-// English UI dictionary. This file defines the key set; `it.ts` must match it exactly.
+// English UI dictionary. This file defines the key set; `it.ts` and `de.ts` must match it exactly.
 // Plurals: `key_one` / `key_other`, selected by the `count` parameter.
 export const en = {
   // ---- drivers and assignment (event mode, roster screen): add keys only here
@@ -332,6 +332,7 @@ export const en = {
 
   'language.en': 'English',
   'language.it': 'Italiano',
+  'language.de': 'Deutsch',
 
   'verbosity.low': 'Low',
   'verbosity.normal': 'Normal',
