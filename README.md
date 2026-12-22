@@ -195,6 +195,10 @@ uv run python -m app.track.console --replay session.jsonl --speed 5     # 0 = as
 
 Recordings are JSON lines, one raw message per line. Set `REPLAY_FILE=path/to/session.jsonl` to run the whole app on a recorded session in simulator mode. A small sample lives in `backend/tests/fixtures/session_small.jsonl`.
 
+## Updating (this fork)
+
+`./update.sh` pulls the latest version from GitHub, rebuilds the interface, syncs the Python packages and starts the app; `--no-start` only updates. `.env` and `backend/data` are not touched.
+
 ## Configuration
 
 Set variables in the environment or in a `.env` file at the repo root or in `backend/` (see `.env.example`). Empty values count as unset. Keys are never logged and never returned by the API.
