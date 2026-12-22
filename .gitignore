@@ -14,6 +14,10 @@ frontend/playwright-report/
 
 # Local data and secrets
 .env
+# Editor backups (vim keeps the edited .env in them)
+*.swp
+*.swo
+*~
 *.sqlite3
 *.db
 backend/data/
