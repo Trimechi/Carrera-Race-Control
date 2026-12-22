@@ -43,9 +43,12 @@ from app.commentary.llm import LineWriter
 from app.commentary.tts import MP3_BYTES_PER_SECOND, BudgetTracker, TTSClient
 from app.race.models import (
     CarConfig,
+    CommentaryCue,
     CommentaryLine,
     CommentaryPriority,
     CommentarySettings,
+    PaceCarIn,
+    PaceCarOut,
     RaceEvent,
     RaceStarted,
     RaceState,
@@ -73,6 +76,8 @@ LLM_DEADLINE_S = {
     CommentaryPriority.NORMAL: 1.8,
     CommentaryPriority.LOW: 2.5,
 }
+# The weather report waits for its turn longer than other lines: the start waits for it.
+WEATHER_MAX_AGE_S = 15.0
 IDLE_POLL_S = 0.1
 # Event mode: sponsors are offered to the LLM at most once per this interval (and an LLM line
 # naming a sponsor inside it falls back to the template), whatever the model does.
@@ -83,6 +88,8 @@ StopCallback = Callable[[str], Awaitable[None]]
 EventInfo = Callable[[], EventCommentary | None]
 
 
+# Told the moment the button is pressed: they cut even another HIGH line.
+_URGENT = frozenset({"pace_car_out", "pace_car_in"})
 _BEST_LAP_KEYS = frozenset({"best_lap_overall", "best_lap_personal"})
 
 
@@ -187,6 +194,7 @@ class CommentaryDirector:
         self._queue: list[_Queued] = []
         self._seq = 0
         self._current: _Current | None = None
+        self._preparing: str | None = None  # event type of the line being written / synthesised
         self._lingering: list[_Current] = []  # past their estimate but still playing
         self._last_end = float("-inf")
         self._audio: OrderedDict[str, _AudioBuffer] = OrderedDict()
@@ -215,7 +223,7 @@ class CommentaryDirector:
     def queue_size(self) -> int:
         return len(self._queue)
 
-    async def submit(self, event: RaceEvent, state: RaceState) -> None:
+    async def submit(self, event: RaceEvent | CommentaryCue, state: RaceState) -> None:
         """Turn an event into candidates and queue them. Never raises."""
         if not self._settings.enabled:
             return
@@ -254,6 +262,9 @@ class CommentaryDirector:
             # A lap that is a track record is announced once: drop the best-lap lines the same
             # crossing queued just before (the controller emits TrackRecord after BestLap).
             self._remove_where(lambda q: _superseded_by(q.candidate, event))
+        if isinstance(event, PaceCarIn | PaceCarOut):
+            # Pressed twice in a row: only the latest state of the pace car is worth a line.
+            self._remove_where(lambda q: q.candidate.event_type in _URGENT)
         now = self._clock()
         self._recent_events.append(summary)
         for cand, ctx in zip(cands, contexts, strict=True):
@@ -309,6 +320,27 @@ class CommentaryDirector:
         buf = self._audio.get(line_id)
         return buf.read() if buf is not None else None
 
+    async def wait_spoken(self, event_type: str) -> None:
+        """Return once no line of this type is queued, in preparation or audibly playing."""
+        while True:
+            cur = self._current
+            playing = (
+                cur is not None
+                and cur.line.event_type == event_type
+                and bool(cur.tasks)  # no audio at all: nothing to wait for
+                and (self._clock() < cur.busy_until or _alive(cur))
+            )
+            queued = any(q.candidate.event_type == event_type for q in self._queue)
+            if not playing and not queued and self._preparing != event_type:
+                return
+            await asyncio.sleep(IDLE_POLL_S)
+
+    async def silence(self, event_type: str) -> None:
+        """Drop the queued lines of this type and stop the one being spoken."""
+        self._remove_where(lambda q: q.candidate.event_type == event_type)
+        if self._current is not None and self._current.line.event_type == event_type:
+            await self._interrupt()
+
     async def run(self) -> None:
         """Background loop; cancel it to stop. Interrupts the current line on cancel."""
         try:
@@ -320,8 +352,11 @@ class CommentaryDirector:
                 except Exception:
                     log.exception("commentary director step failed")
                 self._wake.clear()
+                # Not wait_for: on Python 3.11 it loses a cancellation that arrives together
+                # with the wake-up, and this loop (hence the shutdown) would never end.
                 with contextlib.suppress(TimeoutError):
-                    await asyncio.wait_for(self._wake.wait(), IDLE_POLL_S)
+                    async with asyncio.timeout(IDLE_POLL_S):
+                        await self._wake.wait()
         finally:
             self._clear_queue()
             await self._cancel_current()
@@ -331,6 +366,12 @@ class CommentaryDirector:
 
     async def step(self) -> CommentaryLine | None:
         """One scheduling decision. Returns the line started now, if any."""
+        try:
+            return await self._step()
+        finally:
+            self._preparing = None
+
+    async def _step(self) -> CommentaryLine | None:
         if not self._settings.enabled:
             self._clear_queue()
             return None
@@ -343,14 +384,23 @@ class CommentaryDirector:
             cur = None
         if not self._queue:
             return None
-        best = max(self._queue, key=lambda q: (_RANK[q.candidate.priority], -q.seq))
+        best = max(
+            self._queue,
+            key=lambda q: (
+                q.candidate.event_type in _URGENT,
+                _RANK[q.candidate.priority],
+                -q.seq,
+            ),
+        )
+        urgent = best.candidate.event_type in _URGENT
         high = best.candidate.priority == CommentaryPriority.HIGH
         if cur is not None:
-            if not (high and cur.priority != CommentaryPriority.HIGH):
+            if not (urgent or (high and cur.priority != CommentaryPriority.HIGH)):
                 return None
             # Compose FIRST so the current line keeps playing while the LLM answers; only
             # then cut it and speak, with no dead air in between.
             self._queue.remove(best)
+            self._preparing = best.candidate.event_type
             text, source = await self._compose_text(best)
             if self._uses_avoided_word(best, text):
                 return None  # never interrupt for a line that is not spoken
@@ -366,6 +416,7 @@ class CommentaryDirector:
             if now < self._last_end + cooldown:
                 return None
         self._queue.remove(best)
+        self._preparing = best.candidate.event_type
         text, source = await self._compose_text(best)
         if self._uses_avoided_word(best, text):
             return None
@@ -392,7 +443,11 @@ class CommentaryDirector:
         self._remove_where(lambda _q: True)
 
     def _drop_stale(self, now: float) -> None:
-        self._remove_where(lambda q: now - q.created > MAX_AGE_S[q.candidate.priority])
+        def max_age(cand: Candidate) -> float:
+            weather = cand.event_type == "weather_report"
+            return WEATHER_MAX_AGE_S if weather else MAX_AGE_S[cand.priority]
+
+        self._remove_where(lambda q: now - q.created > max_age(q.candidate))
 
     def _trim_queue(self) -> None:
         while len(self._queue) > MAX_QUEUE:
@@ -473,7 +528,8 @@ class CommentaryDirector:
         try:
             if not task.done():
                 budget = LLM_DEADLINE_S[cand.priority] - (self._clock() - item.task_started)
-                await asyncio.wait_for(asyncio.shield(task), timeout=max(0.0, budget))
+                async with asyncio.timeout(max(0.0, budget)):
+                    await asyncio.shield(task)
             text = task.result()
         except asyncio.CancelledError:
             task.cancel()
@@ -515,7 +571,8 @@ class CommentaryDirector:
         buf = _AudioBuffer()
         task = asyncio.create_task(self._produce(buf, text, cacheable, voice))
         try:
-            await asyncio.wait_for(self._wait_first_chunk(buf), self._first_chunk_timeout)
+            async with asyncio.timeout(self._first_chunk_timeout):
+                await self._wait_first_chunk(buf)
         except TimeoutError:
             pass
         except BaseException:

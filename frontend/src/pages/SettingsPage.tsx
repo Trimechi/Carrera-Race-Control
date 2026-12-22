@@ -158,6 +158,22 @@ export function SettingsPage() {
             <input type="checkbox" checked={s.commentary.llm_enabled} onChange={(e) => editCom({ llm_enabled: e.target.checked })} />
             {t('settings.llm_enabled')}
           </label>
+          <label className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={s.commentary.pace_car_comments}
+              onChange={(e) => editCom({ pace_car_comments: e.target.checked })}
+            />
+            {t('settings.pace_car_comments')}
+          </label>
+          <label className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={s.commentary.weather_report}
+              onChange={(e) => editCom({ weather_report: e.target.checked })}
+            />
+            {t('settings.weather_report')}
+          </label>
           <Field label={t('settings.llm_provider')}>
             <select
               className={input}

@@ -173,6 +173,60 @@ TEMPLATES: dict[str, list[str]] = {
         "Strategy call for {name}: a stop is needed by lap {lap}.",
         "{name} cannot make it to the end without refuelling, box by lap {lap}.",
     ],
+    # ---- pace car, and the invented weather before a race (switchable in the settings)
+    "pace_car_out": [
+        "The pace car is out! Take a breath, the race is held until everything is sorted out!",
+        "Pace car on the track! Slow down and hold your positions, the battle resumes shortly!",
+        "What a mess! The pace car takes over and brings order back to the field!",
+        "Easy, everyone! A short break in the race so the field can sort itself out!",
+    ],
+    "pace_car_in": [
+        "The pace car dives into the pits! The race is on again, full throttle!",
+        "And we are racing again! The pace car is gone, let the battle continue!",
+        "The road is clear! The pace car disappears into the pits and the field charges on!",
+        "All sorted, the pace car is in! The chase is back on!",
+    ],
+    "weather_sunny": [
+        "Glorious weather at the track! Sunshine and {air} degrees, {track} on the asphalt, "
+        "and the grip is perfect!",
+        "Bright blue sky and {air} degrees! The track is dry and {track} degrees warm, that "
+        "smells like fast laps!",
+        "What a day for racing! {air} degrees in the air, {track} on the track, it does not "
+        "get better!",
+    ],
+    "weather_hot": [
+        "What a heat! {air} degrees in the shade, {track} on the asphalt, the tyres are boiling!",
+        "The sun is burning! At {air} degrees the track is glowing at {track}, this will be a "
+        "battle of heat!",
+        "Phew, {air} degrees! The asphalt is at {track}, now tyres and nerves will decide!",
+    ],
+    "weather_cloudy": [
+        "Thick clouds above the track, but it stays dry! {air} degrees, {track} on the "
+        "asphalt, perfect for close fights!",
+        "Grey sky, {air} degrees, and a dry track! With {track} degrees on the asphalt the "
+        "tyres will last forever!",
+        "The sun takes a day off, we do not! {air} degrees, a dry track at {track}, the stage "
+        "is set!",
+    ],
+    "weather_rain": [
+        "It is raining! At {air} degrees there is water on the track, this will be a slippery one!",
+        "Rain over the track, {air} degrees! The asphalt shines, the grip is gone, now it "
+        "takes a gentle finger!",
+        "A wet track, {air} degrees, and dark clouds coming in! Too much throttle and you are off!",
+    ],
+    "weather_fog": [
+        "Fog lies over the track! {air} degrees, damp asphalt, and the next corner is hard to see!",
+        "You cannot see a thing! Thick fog at {air} degrees, they are flying blind!",
+        "A mysterious mood at the track! Drifting fog, {air} degrees, and the surface is "
+        "treacherously damp!",
+    ],
+    "weather_cold": [
+        "It is freezing at the track! Only {air} degrees, {track} on the asphalt, the tyres "
+        "will need a few laps!",
+        "Hats on, engines on! {air} degrees and cold asphalt, the first corners will be slippery!",
+        "Frosty conditions! {air} degrees in the air, {track} on the track, who gets heat "
+        "into the tyres first?",
+    ],
 }
 
 STATIC_FIELDS = frozenset(

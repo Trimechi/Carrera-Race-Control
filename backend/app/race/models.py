@@ -448,6 +448,30 @@ RaceEvent = Annotated[
 # --------------------------------------------------------------------------- commentary
 
 
+class PaceCarOut(_EventBase):
+    """Commentary only (never broadcast or stored): the race was paused by the pace car."""
+
+    type: Literal["pace_car_out"] = "pace_car_out"
+
+
+class PaceCarIn(_EventBase):
+    """Commentary only: the pace car is back in the pits, the race goes on."""
+
+    type: Literal["pace_car_in"] = "pace_car_in"
+
+
+class WeatherReport(_EventBase):
+    """Commentary only: invented weather, told before a race."""
+
+    type: Literal["weather_report"] = "weather_report"
+    condition: str  # key of app.commentary.weather.CONDITIONS
+    air_c: int
+    track_c: int
+
+
+CommentaryCue = PaceCarOut | PaceCarIn | WeatherReport
+
+
 class CommentaryPriority(StrEnum):
     LOW = "low"
     NORMAL = "normal"
@@ -486,6 +510,8 @@ class CommentarySettings(BaseModel):
     llm_enabled: bool = False
     llm_provider: Literal["anthropic", "openai"] = "anthropic"
     audio_output: Literal["browser", "local"] = "browser"
+    pace_car_comments: bool = True
+    weather_report: bool = True  # invented weather before the start, which waits for it
     session_char_budget: int = Field(default=20_000, ge=0)
     monthly_char_budget: int = Field(default=100_000, ge=0)
 

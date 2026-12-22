@@ -177,6 +177,68 @@ TEMPLATES: dict[str, list[str]] = {
         "Strategiefrage für {name}: Ein Stopp ist fällig bis Runde {lap}.",
         "{name} kommt ohne Tanken nicht ins Ziel, Boxenstopp bis Runde {lap}.",
     ],
+    # ---- pace car, and the invented weather before a race (switchable in the settings)
+    "pace_car_out": [
+        "Das Pace Car kommt raus! Kurz durchatmen, das Rennen wird angehalten, bis sich alles "
+        "sortiert hat!",
+        "Pace Car auf der Strecke! Jetzt heißt es Tempo raus und Plätze halten, gleich geht "
+        "der Kampf weiter!",
+        "Was für ein Durcheinander! Das Pace Car übernimmt und bringt wieder Ordnung ins Feld!",
+        "Alle mal langsam! Das Rennen macht eine kurze Pause, damit sich das Feld neu "
+        "sortieren kann!",
+    ],
+    "pace_car_in": [
+        "Das Pace Car biegt in die Box ab! Das Rennen ist wieder frei, Vollgas!",
+        "Und weiter geht's! Das Pace Car ist weg, jetzt wird wieder richtig gefahren!",
+        "Freie Fahrt! Das Pace Car verschwindet in der Box, und das Feld stürmt wieder los!",
+        "Alles sortiert, das Pace Car ist drin! Jetzt geht die Jagd weiter!",
+    ],
+    "weather_sunny": [
+        "Traumwetter an der Strecke! Die Sonne lacht bei {air} Grad, der Asphalt hat {track} "
+        "Grad, und der Grip ist perfekt!",
+        "Strahlend blauer Himmel, {air} Grad! Die Strecke ist trocken und {track} Grad warm, "
+        "das riecht nach schnellen Runden!",
+        "Kaiserwetter zum Rennen! {air} Grad in der Luft, {track} Grad auf der Strecke, "
+        "besser geht es nicht!",
+    ],
+    "weather_hot": [
+        "Was für eine Hitze! {air} Grad im Schatten, {track} Grad auf dem Asphalt, da kochen "
+        "die Reifen!",
+        "Hier brennt die Sonne! Bei {air} Grad glüht die Strecke mit {track} Grad, das wird "
+        "eine echte Hitzeschlacht!",
+        "Puh, {air} Grad! Der Asphalt ist {track} Grad heiß, jetzt sind Reifen und Nerven gefragt!",
+    ],
+    "weather_cloudy": [
+        "Dichte Wolken über der Strecke, aber es bleibt trocken! {air} Grad Luft, {track} "
+        "Grad Asphalt, beste Bedingungen für harte Zweikämpfe!",
+        "Grauer Himmel, {air} Grad, und die Strecke ist trocken! Bei {track} Grad Asphalt "
+        "halten die Reifen ewig!",
+        "Die Sonne macht heute Pause, wir nicht! {air} Grad, trockene Strecke mit {track} "
+        "Grad, es ist angerichtet!",
+    ],
+    "weather_rain": [
+        "Es regnet! Bei {air} Grad steht das Wasser auf der Strecke, das wird die reinste "
+        "Rutschpartie!",
+        "Regen über der Strecke, {air} Grad! Der Asphalt glänzt, der Grip ist weg, jetzt "
+        "zählt Gefühl am Regler!",
+        "Nasse Strecke, {air} Grad, und dunkle Wolken ziehen auf! Wer hier zu früh Gas gibt, "
+        "fliegt ab!",
+    ],
+    "weather_fog": [
+        "Nebel liegt über der Strecke! {air} Grad, feuchter Asphalt, und die nächste Kurve "
+        "ist kaum zu sehen!",
+        "Man sieht die Hand vor Augen nicht! Dichter Nebel bei {air} Grad, das wird ein Blindflug!",
+        "Geheimnisvolle Stimmung an der Strecke! Nebelschwaden, {air} Grad, und die Fahrbahn "
+        "ist tückisch feucht!",
+    ],
+    "weather_cold": [
+        "Eiskalt hier an der Strecke! Nur {air} Grad, der Asphalt hat {track} Grad, da "
+        "brauchen die Reifen ein paar Runden!",
+        "Mütze auf, Motoren an! {air} Grad und kalter Asphalt, in den ersten Kurven wird es "
+        "richtig glatt!",
+        "Frostige Bedingungen! {air} Grad in der Luft, {track} Grad auf der Strecke, wer "
+        "bringt zuerst Wärme in die Reifen?",
+    ],
 }
 
 # Placeholders that never carry changing numbers: variants using only these may be cached.

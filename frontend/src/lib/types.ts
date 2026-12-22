@@ -340,6 +340,8 @@ export interface CommentarySettings {
   llm_enabled: boolean
   llm_provider: 'anthropic' | 'openai'
   audio_output: 'browser' | 'local'
+  pace_car_comments: boolean
+  weather_report: boolean
   session_char_budget: number
   monthly_char_budget: number
 }

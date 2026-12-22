@@ -23,6 +23,7 @@ from app.race.models import (
     CarConfig,
     CarPaired,
     CarState,
+    CommentaryCue,
     CommentaryPriority,
     DriverAssigned,
     FalseStart,
@@ -31,6 +32,8 @@ from app.race.models import (
     IncidentStarted,
     LapCompleted,
     LowFuel,
+    PaceCarIn,
+    PaceCarOut,
     PitEntry,
     PitExit,
     PitMissed,
@@ -45,6 +48,7 @@ from app.race.models import (
     SessionKind,
     TrackRecord,
     Verbosity,
+    WeatherReport,
 )
 
 LANGUAGES: dict[str, ModuleType] = {
@@ -123,7 +127,7 @@ def _car_state(state: RaceState, address: int) -> CarState | None:
 
 
 def candidates(
-    event: RaceEvent,
+    event: RaceEvent | CommentaryCue,
     state: RaceState,
     cars: dict[int, CarConfig],
     verbosity: Verbosity,
@@ -230,6 +234,18 @@ def candidates(
             fields = {"name": name(event.address)}
             facts = {"driver": name(event.address), "by": event.by, "lost_ms": event.lost_ms}
             specs.append(("incident_cleared", prio.NORMAL, fields, facts, event.address))
+    elif isinstance(event, PaceCarOut):
+        facts = {"race": "held for a short while so that everyone can sort themselves out"}
+        specs.append(("pace_car_out", prio.HIGH, {}, facts, None))
+    elif isinstance(event, PaceCarIn):
+        facts = {"race": "goes on right now, the pace car is back in the pits"}
+        specs.append(("pace_car_in", prio.HIGH, {}, facts, None))
+    elif isinstance(event, WeatherReport):
+        air, track = (speech.say_number(t, lang) for t in (event.air_c, event.track_c))
+        facts = {"weather": event.condition, "air_degrees": air, "track_degrees": track}
+        # NORMAL: the green light may cut it short, never the other way round.
+        key = f"weather_{event.condition}"
+        specs.append((key, prio.NORMAL, {"air": air, "track": track}, facts, None))
     elif isinstance(event, PitMissed):
         fields = {
             "name": name(event.address),
@@ -253,7 +269,7 @@ def candidates(
 
     result: list[Candidate] = []
     for key, level, fields, facts, address in specs:
-        if not _keep(key, level, verbosity):
+        if not isinstance(event, WeatherReport) and not _keep(key, level, verbosity):
             continue
         text, cacheable = book.render(lang, key, fields)
         facts = {"event": key, **facts}

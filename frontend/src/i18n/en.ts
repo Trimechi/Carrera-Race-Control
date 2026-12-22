@@ -288,6 +288,8 @@ export const en = {
   'settings.commentary_enabled': 'Commentary enabled',
   'settings.tts_enabled': 'Spoken commentary (TTS)',
   'settings.llm_enabled': 'AI-written lines (LLM)',
+  'settings.pace_car_comments': 'Pace car comments',
+  'settings.weather_report': 'Weather report before the race (the start waits for it)',
   'settings.llm_provider': 'AI provider',
   'settings.voice_id': 'Voice ID',
   'settings.voice_default': 'Default voice',

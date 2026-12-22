@@ -59,6 +59,7 @@ from app.commentary.stt import (
 )
 from app.commentary.tts import DEFAULT_MODEL_ID, BudgetTracker, ElevenLabsTTS, TTSClient
 from app.commentary.tts_piper import PiperTTS
+from app.commentary.weather import random_weather
 from app.config import AppConfig, TrackMode
 from app.logos import MEDIA_TYPES, LogoStore
 from app.race.bundle import null_unknown_logos
@@ -81,6 +82,8 @@ from app.race.models import (
     LapCompleted,
     LayoutDraft,
     Logo,
+    PaceCarIn,
+    PaceCarOut,
     PairingState,
     RaceConfig,
     RaceEvent,
@@ -124,6 +127,7 @@ START_SECOND_PRESS_S = 2.5
 # to look at its lights.
 RESTART_WAIT_S = 30.0
 RESTART_POLL_S = 0.05
+WEATHER_WAIT_MAX_S = 25.0  # the start never waits longer for the weather report
 CLOSE_TIMEOUT_S = 5.0
 COMMENTARY_HISTORY = 50
 ARM_TIMEOUT_S = 60  # "assign on next crossing" stays armed this long
@@ -305,6 +309,7 @@ class RaceController:
             mode=self.settings.track.mode, address=self.settings.track.address
         )
         self.muted = False
+        self._last_weather: str | None = None  # no condition twice in a row
         self._record_layout = self.settings.track.layout
         self.track_record: TrackRecordInfo | None = self._load_record(self._record_layout)
         self._first_record_race: int | None = None  # race whose first-ever record was announced
@@ -1022,6 +1027,12 @@ class RaceController:
         self._false_start_restarted = False
         self._restarting = False
         self._mark_dirty()
+        if await self._announce_weather():
+            # The lights wait for the report. Not awaited here, so that Stop keeps working.
+            self._watchdog = asyncio.create_task(
+                self._start_after_weather(track), name="start-after-weather"
+            )
+            return self.race_state()
         try:
             await track.start()
         except Exception as exc:
@@ -1032,6 +1043,48 @@ class RaceController:
             ) from exc
         self._watchdog = asyncio.create_task(self._start_watchdog(track), name="start-watchdog")
         return self.race_state()
+
+    async def _announce_weather(self) -> bool:
+        """Queue the invented weather. True when it will be heard and the start should wait."""
+        settings = self.settings.commentary
+        if not (settings.enabled and settings.weather_report):
+            return False
+        report = random_weather(self._last_weather)
+        self._last_weather = report.condition
+        await self.director.submit(report, self.race_state())
+        return settings.tts_enabled and not self.muted and self.tts.available
+
+    async def _start_after_weather(self, track: TrackInterface) -> None:
+        try:
+            with contextlib.suppress(TimeoutError):
+                async with asyncio.timeout(WEATHER_WAIT_MAX_S):
+                    await self.director.wait_spoken("weather_report")
+        except asyncio.CancelledError:  # stopped or reset meanwhile
+            await self.director.silence("weather_report")
+            raise
+        if self.engine.phase is not RacePhase.STARTING or self._sequence_seen:
+            return  # START was pressed on the CU itself: do not press it again
+        try:
+            await track.start()
+        except Exception as exc:
+            log.warning("start command failed: %s", _describe(exc))
+            self._abort_start()
+            return
+        await self._start_watchdog(track)
+
+    async def _set_paused(self, paused: bool, announce: bool = True) -> None:
+        """Pause / resume the engine with the pace car, and let the commentator tell it."""
+        before = self.engine.phase
+        events = self.engine.set_paused(paused)
+        if events:
+            await self._process_events(events)
+        if (
+            announce
+            and self.settings.commentary.pace_car_comments
+            and self.engine.phase is not before
+        ):
+            cue = PaceCarOut() if paused else PaceCarIn()
+            await self.director.submit(cue, self.race_state())
 
     def _abort_start(self) -> None:
         """The CU never got the start command: leave STARTING and close the stray race row."""
@@ -1090,7 +1143,7 @@ class RaceController:
 
     async def reset_race(self) -> RaceState:
         await self._cancel_watchdog()
-        await self._recall_pace_car(recheck=False)  # the race is being reset: no redeploy
+        await self._recall_pace_car(recheck=False, announce=False)  # the race is being reset
         self.engine.reset()
         self.engine.race_id = None
         self._sequence_seen = False
@@ -1115,9 +1168,7 @@ class RaceController:
             ) from exc
         self._pace_owned = False  # the user took the pace car over: we stop tracking it
         if self.engine.phase in (RacePhase.RUNNING, RacePhase.PAUSED):
-            events = self.engine.set_paused(self.engine.phase is RacePhase.RUNNING)
-            if events:
-                await self._process_events(events)
+            await self._set_paused(self.engine.phase is RacePhase.RUNNING)
         self._mark_dirty()
         return self.race_state()
 
@@ -1208,7 +1259,7 @@ class RaceController:
             self._pace_owned = False
             log.warning("auto pace car: deploying failed: %s", _describe(exc))
             return
-        self.engine.set_paused(True)
+        await self._set_paused(True)
         log.info("auto pace car deployed for an incident")
         # The state may have moved while the toggle was awaited (the car crossed, the race
         # ended): bring the pace car back at once instead of leaving the race paused.
@@ -1218,7 +1269,7 @@ class RaceController:
         ):
             await self._recall_pace_car(recheck=False)
 
-    async def _recall_pace_car(self, recheck: bool = True) -> None:
+    async def _recall_pace_car(self, recheck: bool = True, announce: bool = True) -> None:
         """Bring our own pace car back (no-op when it is not ours)."""
         if not self._pace_owned:
             return
@@ -1232,7 +1283,7 @@ class RaceController:
         except Exception as exc:
             log.warning("auto pace car: recalling failed: %s", _describe(exc))
             return
-        self.engine.set_paused(False)
+        await self._set_paused(False, announce)
         log.info("auto pace car recalled")
         self._mark_dirty()
         # An incident may have opened during the await (the phase was still PAUSED then).

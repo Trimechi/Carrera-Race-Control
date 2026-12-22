@@ -288,6 +288,8 @@ export const it: Messages = {
   'settings.commentary_enabled': 'Commento attivo',
   'settings.tts_enabled': 'Commento parlato (TTS)',
   'settings.llm_enabled': 'Frasi scritte dall’IA (LLM)',
+  'settings.pace_car_comments': 'Commenti sulla pace car',
+  'settings.weather_report': 'Meteo prima della gara (la partenza aspetta)',
   'settings.llm_provider': 'Provider IA',
   'settings.voice_id': 'ID voce',
   'settings.voice_default': 'Voce predefinita',

@@ -52,6 +52,8 @@ def test_placeholders_are_known_fields():
         "session",
         "count",
         "controller",
+        "air",
+        "track",
     }
     for module in LANGUAGES.values():
         for variants in module.TEMPLATES.values():

@@ -17,6 +17,7 @@ from app.race.models import (
     BestLap,
     CarConfig,
     CarState,
+    CommentaryCue,
     Driver,
     DriverAssigned,
     EventProgram,
@@ -82,7 +83,9 @@ def verbalise_facts(facts: dict[str, Any], lang: str) -> dict[str, Any]:
     return out
 
 
-def summarise_event(event: RaceEvent, cars: dict[int, CarConfig], lang: str) -> dict[str, Any]:
+def summarise_event(
+    event: RaceEvent | CommentaryCue, cars: dict[int, CarConfig], lang: str
+) -> dict[str, Any]:
     """One short line of history for the "recent events" list."""
     summary: dict[str, Any] = {"event": event.type}
     address = getattr(event, "address", None)

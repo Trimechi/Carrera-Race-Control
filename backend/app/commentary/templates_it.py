@@ -177,6 +177,62 @@ TEMPLATES: dict[str, list[str]] = {
         "Strategia per {name}: serve una sosta entro il giro {lap}.",
         "{name} non arriva in fondo senza rifornire, ai box entro il giro {lap}.",
     ],
+    # ---- pace car, and the invented weather before a race (switchable in the settings)
+    "pace_car_out": [
+        "Entra la pace car! Un attimo di respiro, la gara si ferma finché tutto torna in ordine!",
+        "Pace car in pista! Giù il ritmo e posizioni ferme, tra poco la battaglia ricomincia!",
+        "Che confusione! La pace car prende il comando e riporta ordine nel gruppo!",
+        "Calma tutti! Una breve pausa, così il gruppo si può riordinare!",
+    ],
+    "pace_car_in": [
+        "La pace car rientra ai box! La gara riparte, a tutto gas!",
+        "E si riparte! La pace car non c'è più, la battaglia continua!",
+        "Pista libera! La pace car sparisce ai box e il gruppo si scatena!",
+        "Tutto in ordine, la pace car è rientrata! La caccia ricomincia!",
+    ],
+    "weather_sunny": [
+        "Tempo splendido in pista! Sole e {air} gradi, asfalto a {track} gradi, l'aderenza è "
+        "perfetta!",
+        "Cielo azzurro e {air} gradi! La pista è asciutta, {track} gradi sull'asfalto, si "
+        "annunciano giri veloci!",
+        "Che giornata per correre! {air} gradi nell'aria, {track} in pista, meglio di così "
+        "non si può!",
+    ],
+    "weather_hot": [
+        "Che caldo! {air} gradi all'ombra, {track} sull'asfalto, le gomme bollono!",
+        "Il sole brucia! Con {air} gradi la pista è rovente, {track} gradi, sarà una "
+        "battaglia infuocata!",
+        "Uff, {air} gradi! L'asfalto è a {track} gradi, ora contano gomme e nervi saldi!",
+    ],
+    "weather_cloudy": [
+        "Nuvole fitte sulla pista, ma resta asciutto! {air} gradi, asfalto a {track}, ideale "
+        "per duelli serrati!",
+        "Cielo grigio, {air} gradi e pista asciutta! Con {track} gradi sull'asfalto le gomme "
+        "durano in eterno!",
+        "Il sole oggi riposa, noi no! {air} gradi, pista asciutta a {track} gradi, è tutto pronto!",
+    ],
+    "weather_rain": [
+        "Piove! Con {air} gradi c'è acqua in pista, si scivola che è un piacere!",
+        "Pioggia sulla pista, {air} gradi! L'asfalto brilla, l'aderenza non c'è più, serve un "
+        "dito delicato!",
+        "Pista bagnata, {air} gradi e nuvole scure in arrivo! Chi accelera troppo presto vola "
+        "fuori!",
+    ],
+    "weather_fog": [
+        "La nebbia avvolge la pista! {air} gradi, asfalto umido, e la prossima curva si vede "
+        "appena!",
+        "Non si vede niente! Nebbia fitta e {air} gradi, si guida alla cieca!",
+        "Atmosfera misteriosa in pista! Banchi di nebbia, {air} gradi, e il fondo è umido e "
+        "insidioso!",
+    ],
+    "weather_cold": [
+        "Si gela in pista! Solo {air} gradi, asfalto a {track}, le gomme avranno bisogno di "
+        "qualche giro!",
+        "Berretto in testa e motori accesi! {air} gradi e asfalto freddo, le prime curve "
+        "saranno scivolose!",
+        "Condizioni gelide! {air} gradi nell'aria, {track} in pista, chi scalda per primo le "
+        "gomme?",
+    ],
 }
 
 # Placeholders that never carry numbers: variants using only these may be cached as audio.

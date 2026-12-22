@@ -233,6 +233,7 @@ The API has no authentication: it is meant to listen on `127.0.0.1` only (the de
 - **Budgets**: a session and a monthly character budget (Settings). Over budget, or on any TTS error such as a missing key or rate limiting, the commentary silently falls back to text only.
 - **LLM (optional)**: with `ANTHROPIC_API_KEY` and "AI-written lines" enabled, every line is written live by an Anthropic Haiku model from the race situation (one short sentence, only the given facts), with the templates as instant fallback on timeout, error or rate limit. Fresh installs with a key get it enabled; existing installs must tick "AI-written lines (LLM)" in Settings once.
 - **Audio output**: "This browser" streams the audio to the page (click anywhere once to allow audio, browsers block autoplay). "Server speakers" plays on the machine running the backend through `ffplay`; install FFmpeg and make sure `ffplay` is on the `PATH`, otherwise the app logs it and uses the browser.
+- **Filler lines** (two checkboxes in Settings): the pace car going out and coming back, and an invented weather report before the race. The report delays the start until it has been spoken; muted, text-only or started with the button on the Control Unit, nothing waits. The pace car is noticed only when it is called from the app, the Control Unit does not report its own button.
 - Mute and volume are in the commentary panel.
 
 ## Interface language

@@ -289,6 +289,8 @@ export const de: Messages = {
   'settings.commentary_enabled': 'Kommentar eingeschaltet',
   'settings.tts_enabled': 'Gesprochener Kommentar (TTS)',
   'settings.llm_enabled': 'Von der KI geschriebene Zeilen (LLM)',
+  'settings.pace_car_comments': 'Kommentare zum Pace Car',
+  'settings.weather_report': 'Wetterbericht vor dem Rennen (der Start wartet darauf)',
   'settings.llm_provider': 'KI-Anbieter',
   'settings.voice_id': 'Stimmen-ID',
   'settings.voice_default': 'Standardstimme',

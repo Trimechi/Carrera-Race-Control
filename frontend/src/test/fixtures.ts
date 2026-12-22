@@ -18,6 +18,8 @@ export function settingsResponse(over: Partial<SettingsResponse> = {}): Settings
       llm_enabled: false,
       llm_provider: 'anthropic',
       audio_output: 'browser',
+      pace_car_comments: true,
+      weather_report: true,
       session_char_budget: 1000,
       monthly_char_budget: 10000,
     },
