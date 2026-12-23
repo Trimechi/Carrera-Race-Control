@@ -831,4 +831,17 @@ export const it: Messages = {
   'camera.col_lap': 'Posizione nel giro',
   'camera.never': 'mai',
   'camera.seen_ago': '{s} s fa',
+  // ---- race director PIN
+  'pin.title': 'PIN del direttore di gara',
+  'pin.hint': 'Questa modifica spetta al direttore di gara. Per correre non serve il PIN.',
+  'pin.cancel': 'Annulla',
+  'pin.unlock': 'Sblocca',
+  'pin.lock': 'Blocca di nuovo',
+  'pin.locked': 'Direttore di gara',
+  'pin.gate_title': 'Solo per il direttore di gara',
+  'pin.gate_text': 'Puoi correre senza PIN. Impostazioni, pista e garage lo richiedono.',
+  'pin.enter': 'Inserisci il PIN',
+  'error.pin_wrong': 'PIN errato.',
+  'error.pin_locked_out': 'Troppi tentativi errati. Aspetta un minuto e riprova.',
+  'error.pin_required': 'Per questo serve il PIN del direttore di gara.',
 }

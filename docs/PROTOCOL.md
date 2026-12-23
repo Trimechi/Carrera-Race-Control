@@ -100,17 +100,41 @@ RaceDetail = Omit<RaceSummary, "laps"> & {   // `laps` is the lap list here, not
 | `race_not_running` | 409 | incident report / clear while the race is not RUNNING or PAUSED |
 | `invalid_request` | 422 | the request body / query does not match the schema |
 | `forbidden_origin` | 403 | cross-origin state-changing request (see "Security") |
+| `pin_required` | 401 | a protected change without the race director PIN (see "Race director PIN") |
+| `pin_wrong` | 403 | `POST /api/pin/unlock` with a wrong PIN |
+| `pin_locked_out` | 429 | `POST /api/pin/unlock` after 5 wrong PINs from the same address; retry after a minute |
 
 The UI looks up `error.<code>` (then `connError.<code>`) and falls back to `detail`.
 
 ## Security
 
-The API is unauthenticated and meant for `127.0.0.1`. POST/PUT/PATCH/DELETE requests are
+By default the API is unauthenticated and meant for `127.0.0.1`. On a home network set
+`RACE_PIN` (next section). POST/PUT/PATCH/DELETE requests are
 refused with 403 (`forbidden_origin`) when `Origin` is present and is neither the server's
 own origin nor in `CORS_ORIGINS` (default: the Vite dev server), or when
 `Sec-Fetch-Site: cross-site`. `/ws` closes the handshake (1008) for such origins. Requests
 without `Origin` (curl, scripts) are allowed. Only `Host` names in `ALLOWED_HOSTS` are
 answered (400 otherwise).
+
+## Race director PIN
+
+Only when `RACE_PIN` (4 to 12 digits) is set. Reading stays open. Every POST/PUT/PATCH/DELETE
+answers 401 `pin_required` until the browser is unlocked, except what racing needs: connect and
+disconnect, race start / stop / reset / pace car, incidents, assignments and next crossing, event
+start / next / stop, mute (the allow list is `OPEN_ROUTES` in `backend/app/api/pin.py`; new
+routes are locked by default).
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/api/pin` | – | `PinStatus` |
+| POST | `/api/pin/unlock` | `{"pin": str}` | `PinStatus`, sets the session cookie |
+| POST | `/api/pin/lock` | – | `PinStatus` |
+
+`PinStatus = {"enabled": bool, "unlocked": bool, "locks_in_s": int}`; without a PIN `enabled` is
+false and `unlocked` true. The cookie `race_pin` is `HttpOnly`, `SameSite=Strict` and holds a
+random token, not the PIN. The session ends 10 minutes after the last protected change and when
+the backend restarts. There is no TLS: this keeps children and guests out of the settings, not
+someone who records the network traffic.
 
 ## Internationalisation
 

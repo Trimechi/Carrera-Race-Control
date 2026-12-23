@@ -199,6 +199,10 @@ Recordings are JSON lines, one raw message per line. Set `REPLAY_FILE=path/to/se
 
 `./update.sh` pulls the latest version from GitHub, rebuilds the interface, syncs the Python packages and starts the app; `--no-start` only updates. `.env` and `backend/data` are not touched.
 
+## Track computer with kiosk mode (this fork)
+
+`kiosk/install.sh` turns a Linux Mint Xfce computer into a track computer: it boots straight into the app, children only reach the app, and the home network can open it. Guide (German): [docs/IMAC-INSTALLATION.md](docs/IMAC-INSTALLATION.md).
+
 ## Configuration
 
 Set variables in the environment or in a `.env` file at the repo root or in `backend/` (see `.env.example`). Empty values count as unset. Keys are never logged and never returned by the API.
@@ -220,10 +224,11 @@ Set variables in the environment or in a `.env` file at the repo root or in `bac
 | `REPLAY_FILE` | none | Replay this recorded session instead of the simulator. |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated origins allowed by CORS and by the Origin checks (dev). |
 | `ALLOWED_HOSTS` | `127.0.0.1,localhost` | Comma-separated `Host` names the server answers to (DNS rebinding guard). |
+| `RACE_PIN` | none | Race director PIN, 4 to 12 digits. Racing stays open; settings, track, garage, drivers, programs, import and deleting need it. |
 
 ### Security note
 
-The API has no authentication: it is meant to listen on `127.0.0.1` only (the default). Do not expose it on a network. To keep web pages you visit from driving it, the backend refuses state-changing requests (POST/PUT/DELETE) and WebSocket connections whose `Origin` is neither the app itself nor one of `CORS_ORIGINS`, refuses requests marked `Sec-Fetch-Site: cross-site`, and only answers to the `Host` names in `ALLOWED_HOSTS`. Tools without an `Origin` header (curl, scripts) are allowed.
+Without `RACE_PIN` the API has no authentication: keep it on `127.0.0.1` (the default). With `RACE_PIN` it can be opened to a trusted home network (`--host 0.0.0.0` plus the machine's names in `ALLOWED_HOSTS`); never expose it to the internet, there is no TLS. To keep web pages you visit from driving it, the backend refuses state-changing requests (POST/PUT/DELETE) and WebSocket connections whose `Origin` is neither the app itself nor one of `CORS_ORIGINS`, refuses requests marked `Sec-Fetch-Site: cross-site`, and only answers to the `Host` names in `ALLOWED_HOSTS`. Tools without an `Origin` header (curl, scripts) are allowed.
 
 ## Commentary
 

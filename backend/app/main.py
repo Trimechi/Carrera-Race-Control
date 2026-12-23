@@ -19,12 +19,14 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from app.api.pin import PinGuard, PinMiddleware
 from app.api.routes import router
 from app.api.routes_controllers import router as controllers_router
 from app.api.routes_drivers import router as drivers_router
 from app.api.routes_event import router as event_router
 from app.api.routes_io import router as io_router
 from app.api.routes_logos import router as logos_router
+from app.api.routes_pin import router as pin_router
 from app.api.security import BodyLimitMiddleware, CSRFMiddleware, normalise_origins
 from app.config import REPO_ROOT, AppConfig
 from app.race.store import RaceStore
@@ -63,7 +65,9 @@ def create_app(
     app = FastAPI(title="Carrera Race Control", lifespan=lifespan)
     allowed_origins = normalise_origins(cfg.cors_origin_list)
     app.state.allowed_origins = allowed_origins
-    # Added innermost first: TrustedHost runs first, then CSRF, then CORS.
+    pin_guard = PinGuard(cfg.race_pin.get_secret_value() if cfg.race_pin else None)
+    app.state.pin_guard = pin_guard
+    # Added innermost first: TrustedHost runs first, then CSRF, then the PIN, then CORS.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.cors_origin_list,
@@ -71,6 +75,7 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(PinMiddleware, guard=pin_guard)
     app.add_middleware(CSRFMiddleware, allowed_origins=allowed_origins)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=cfg.allowed_host_list)
     app.add_middleware(BodyLimitMiddleware)  # outermost: oversized bodies never get further
@@ -98,6 +103,7 @@ def create_app(
     app.include_router(io_router)
     app.include_router(logos_router)
     app.include_router(controllers_router)
+    app.include_router(pin_router)
     if frontend_dist is not None and (frontend_dist / "index.html").is_file():
         # Registered last: API and WebSocket routes take precedence over the static mount.
         app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")

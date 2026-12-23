@@ -24,6 +24,7 @@ import type {
   ControllerStatus,
   GarageCar,
   PairingState,
+  PinStatus,
 } from './types'
 
 /**
@@ -44,7 +45,24 @@ export class ApiError extends Error {
   }
 }
 
+/** Asks the user for the race director PIN; true once unlocked. Set by lib/pin.ts. */
+let promptPin: (() => Promise<boolean>) | null = null
+export function setPinPrompter(fn: () => Promise<boolean>): void {
+  promptPin = fn
+}
+
+/** One request; when it needs the PIN, ask for it and repeat the request once unlocked. */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  try {
+    return await send<T>(method, path, body)
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.code !== 'pin_required' || !promptPin) throw e
+    if (!(await promptPin())) throw e
+    return send<T>(method, path, body)
+  }
+}
+
+async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response
   try {
     res = await fetch(path, {
@@ -160,4 +178,8 @@ export const api = {
   confirmPairing: () => request<PairingState>('POST', '/api/pairing/confirm'),
   cancelPairing: () => request<PairingState>('DELETE', '/api/pairing'),
   garage: () => request<{ cars: GarageCar[] }>('GET', '/api/garage'),
+  // ---- race director PIN (docs/PROTOCOL.md "Race director PIN")
+  pinStatus: () => request<PinStatus>('GET', '/api/pin'),
+  unlockPin: (pin: string) => request<PinStatus>('POST', '/api/pin/unlock', { pin }),
+  lockPin: () => request<PinStatus>('POST', '/api/pin/lock'),
 }

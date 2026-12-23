@@ -7,6 +7,7 @@ Empty values (``ELEVENLABS_API_KEY=``) count as unset.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -30,6 +31,7 @@ class AppConfig(BaseSettings):
         env_file_encoding="utf-8",
         env_ignore_empty=True,
         extra="ignore",
+        hide_input_in_errors=True,  # a rejected PIN or key must not end up in the log
     )
 
     elevenlabs_api_key: SecretStr | None = None
@@ -66,6 +68,17 @@ class AppConfig(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     # Comma-separated Host names accepted (DNS-rebinding guard); ports are ignored.
     allowed_hosts: str = "127.0.0.1,localhost"
+    # Race director PIN (4-12 digits): None = no PIN, everything is open (app/api/pin.py).
+    race_pin: SecretStr | None = None
+
+    @field_validator("race_pin")
+    @classmethod
+    def _pin_digits(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None or not value.get_secret_value():
+            return None
+        if not re.fullmatch(r"[0-9]{4,12}", value.get_secret_value()):
+            raise ValueError("RACE_PIN: 4 to 12 digits")
+        return value
 
     @field_validator("sim_check_lanes")
     @classmethod

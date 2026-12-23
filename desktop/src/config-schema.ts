@@ -34,6 +34,8 @@ export interface FieldSpec {
   /** list: how each item is validated, and the maximum number of items. */
   itemKind?: ListItemKind
   maxItems?: number
+  /** secret: the value must match (mirrors the backend). */
+  pattern?: RegExp
   /** path: the file must exist when set. */
   mustExist?: boolean
   label: Text
@@ -77,6 +79,7 @@ export const FIELDS = [
   // --- Commentary
   { env: 'COMMENTARY_LANG', group: 'commentary', type: 'enum', enumValues: ['it', 'en', 'de'], default: 'it', label: t('Default commentary language', 'Lingua predefinita del commento'), help: t('Only used the first time; afterwards change it in the app settings.', 'Usata solo la prima volta; poi si cambia nelle impostazioni dell’app.') },
   // --- Network
+  { env: 'RACE_PIN', group: 'network', type: 'secret', pattern: /^[0-9]{4,12}$/, default: '', label: t('Race director PIN', 'PIN del direttore di gara'), help: t('4 to 12 digits. With a PIN, racing stays open; settings, track, garage and drivers need it.', 'Da 4 a 12 cifre. Con il PIN si può sempre correre; impostazioni, pista, garage e piloti lo richiedono.') },
   { env: 'ALLOWED_HOSTS', group: 'network', type: 'list', itemKind: 'host', default: '127.0.0.1,localhost', label: t('Allowed host names', 'Nomi host consentiti'), help: t('Comma separated. 127.0.0.1 and localhost are always allowed by the desktop app.', 'Separati da virgola. 127.0.0.1 e localhost sono sempre consentiti dall’app desktop.') },
   { env: 'CORS_ORIGINS', group: 'network', type: 'list', itemKind: 'origin', default: 'http://localhost:5173,http://127.0.0.1:5173', label: t('Allowed origins (CORS)', 'Origini consentite (CORS)'), help: t('Comma separated. The app’s own address is always allowed.', 'Separate da virgola. L’indirizzo dell’app è sempre consentito.') },
 ] as const satisfies readonly FieldSpec[]
@@ -145,7 +148,8 @@ export function validateValue(f: FieldSpec, value: string): ValidationError | nu
   if (value.length > 1000) return { code: 'too_long' }
   switch (f.type) {
     case 'secret':
-      return value.length > 512 ? { code: 'too_long' } : null
+      if (value.length > 512) return { code: 'too_long' }
+      return f.pattern && !f.pattern.test(value) ? { code: 'bad_chars' } : null
     case 'text':
     case 'path':
       return null

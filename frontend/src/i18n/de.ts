@@ -830,4 +830,17 @@ export const de: Messages = {
   'camera.col_lap': 'Position in der Runde',
   'camera.never': 'nie',
   'camera.seen_ago': 'vor {s} s',
+  // ---- race director PIN
+  'pin.title': 'Rennleiter-PIN',
+  'pin.hint': 'Diese Änderung ist Sache der Rennleitung. Zum Fahren brauchst du keine PIN.',
+  'pin.cancel': 'Abbrechen',
+  'pin.unlock': 'Entsperren',
+  'pin.lock': 'Wieder sperren',
+  'pin.locked': 'Rennleiter',
+  'pin.gate_title': 'Nur für die Rennleitung',
+  'pin.gate_text': 'Fahren kannst du ohne PIN. Einstellungen, Strecke und Garage sind gesperrt.',
+  'pin.enter': 'PIN eingeben',
+  'error.pin_wrong': 'Falsche PIN.',
+  'error.pin_locked_out': 'Zu viele falsche Versuche. Warte eine Minute und versuche es dann noch einmal.',
+  'error.pin_required': 'Dafür brauchst du die Rennleiter-PIN.',
 }

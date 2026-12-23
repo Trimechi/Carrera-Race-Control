@@ -6,6 +6,7 @@ import { useStore } from '../lib/store'
 import type { Route } from '../lib/route'
 import type { Language } from '../lib/types'
 import { AudioHint } from './AudioHint'
+import { PinButton } from './Pin'
 
 const NAV: { href: string; key: 'nav.dashboard' | 'nav.drivers' | 'nav.history' | 'nav.settings' | 'nav.tv' | 'track.nav' | 'ev.nav' | 'nav.garage' | 'camera.nav'; name: Route['name'][] }[] = [
   { href: '#/', key: 'nav.dashboard', name: ['dashboard'] },
@@ -104,6 +105,7 @@ export function Header({ route }: { route: Route }) {
             {ws === 'connecting' ? t('app.connecting') : t('app.offline')}
           </span>
         )}
+        <PinButton />
         <LanguageSwitcher />
       </div>
     </header>

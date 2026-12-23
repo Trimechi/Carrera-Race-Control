@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Header } from './components/Header'
+import { PinDialog, PinGate } from './components/Pin'
 import { ShortcutHelp } from './components/ShortcutHelp'
 import { Toasts } from './components/Toasts'
 import { useLanguage, useT } from './i18n/useT'
@@ -7,6 +8,7 @@ import { api } from './lib/api'
 import { connectionErrorMessage } from './lib/errors'
 import { refreshEventData } from './lib/eventData'
 import { useLayoutSync } from './lib/layout'
+import { usePinSync } from './lib/pin'
 import { useRoute } from './lib/route'
 import { useStore } from './lib/store'
 import { useShortcuts } from './lib/useShortcuts'
@@ -33,6 +35,7 @@ export default function App() {
 
   useShortcuts()
   useLayoutSync()
+  usePinSync()
 
   useEffect(() => {
     wsClient.start()
@@ -85,15 +88,28 @@ export default function App() {
           {route.name === 'dashboard' && <Dashboard />}
           {route.name === 'history' && <History />}
           {route.name === 'history-detail' && <HistoryDetail id={route.id} />}
-          {route.name === 'settings' && <SettingsPage />}
+          {route.name === 'settings' && (
+            <PinGate key="settings">
+              <SettingsPage />
+            </PinGate>
+          )}
           {route.name === 'drivers' && <Drivers />}
           {route.name === 'event' && <EventPage />}
-          {route.name === 'garage' && <Garage />}
+          {route.name === 'garage' && (
+            <PinGate key="garage">
+              <Garage />
+            </PinGate>
+          )}
           {route.name === 'tv' && <TvMode />}
-          {route.name === 'track' && <TrackEditor layout={route.layout} />}
+          {route.name === 'track' && (
+            <PinGate key="track">
+              <TrackEditor layout={route.layout} />
+            </PinGate>
+          )}
           {route.name === 'camera' && <CameraPage />}
         </Suspense>
       </main>
+      <PinDialog />
       <Toasts />
       <ShortcutHelp />
     </div>

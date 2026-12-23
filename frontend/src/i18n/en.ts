@@ -829,4 +829,17 @@ export const en = {
   'camera.col_lap': 'Lap position',
   'camera.never': 'never',
   'camera.seen_ago': '{s} s ago',
+  // ---- race director PIN
+  'pin.title': 'Race director PIN',
+  'pin.hint': 'This change is for the race director. Racing works without the PIN.',
+  'pin.cancel': 'Cancel',
+  'pin.unlock': 'Unlock',
+  'pin.lock': 'Lock again',
+  'pin.locked': 'Race director',
+  'pin.gate_title': 'Only for the race director',
+  'pin.gate_text': 'You can race without the PIN. Settings, track and garage need it.',
+  'pin.enter': 'Enter PIN',
+  'error.pin_wrong': 'Wrong PIN.',
+  'error.pin_locked_out': 'Too many wrong attempts. Wait a minute, then try again.',
+  'error.pin_required': 'This needs the race director PIN.',
 }

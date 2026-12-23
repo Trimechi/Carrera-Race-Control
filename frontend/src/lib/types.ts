@@ -531,3 +531,10 @@ export interface ImportReport {
   report: Record<string, { added: number; updated: number; removed: number }>
   applied: boolean
 }
+
+/** `GET /api/pin`: the race director PIN. Without a PIN: enabled false, unlocked true. */
+export interface PinStatus {
+  enabled: boolean
+  unlocked: boolean
+  locks_in_s: number
+}
