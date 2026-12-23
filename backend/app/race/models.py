@@ -498,6 +498,7 @@ class Verbosity(StrEnum):
 
 
 Language = Literal["en", "it", "de"]
+OPENROUTER_MODEL_RE = r"^[A-Za-z0-9~@._:/-]*$"  # "vendor/model" or "vendor/model:variant"
 
 
 class CommentarySettings(BaseModel):
@@ -508,7 +509,10 @@ class CommentarySettings(BaseModel):
     verbosity: Verbosity = Verbosity.NORMAL
     tts_enabled: bool = True
     llm_enabled: bool = False
-    llm_provider: Literal["anthropic", "openai"] = "anthropic"
+    llm_provider: Literal["anthropic", "openai", "openrouter"] = "anthropic"
+    # OpenRouter model ids; "" -> OPENROUTER_MODEL / OPENROUTER_VISION_MODEL from .env
+    openrouter_model: str = Field(default="", max_length=120, pattern=OPENROUTER_MODEL_RE)
+    openrouter_vision_model: str = Field(default="", max_length=120, pattern=OPENROUTER_MODEL_RE)
     audio_output: Literal["browser", "local"] = "browser"
     pace_car_comments: bool = True
     weather_report: bool = True  # invented weather before the start, which waits for it

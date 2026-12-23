@@ -1,4 +1,5 @@
-"""Photo -> track layout draft, using an Anthropic or OpenAI vision model.
+"""Photo -> track layout draft, using an Anthropic, OpenAI or OpenRouter
+vision model.
 
 The browser sends a (downscaled, re-encoded) photo of the track; the model returns the
 closed centre line as ~40-60 integer points on a 0..1000 grid. We convert it to fractions
@@ -31,7 +32,8 @@ MAX_NOTES = 500
 DEFAULT_ASPECT = 1.5
 
 VisionCode = Literal["llm_unavailable", "photo_unrecognised", "image_too_large", "invalid_image"]
-Provider = Literal["anthropic", "openai"]
+Provider = Literal["anthropic", "openai", "openrouter"]
+PROVIDER_LABELS = {"anthropic": "Anthropic", "openai": "OpenAI", "openrouter": "OpenRouter"}
 MediaType = Literal["image/jpeg", "image/png", "image/webp"]
 
 _LANGUAGE_NAMES = {"en": "English", "it": "Italian", "de": "German"}
@@ -366,7 +368,7 @@ async def layout_from_photo(
 ) -> LayoutDraft:
     """Validate the image, ask the vision model for the centre line and build the draft."""
     if client is None and not api_key:
-        label = "OpenAI" if provider == "openai" else "Anthropic"
+        label = PROVIDER_LABELS[provider]
         raise VisionError(503, f"No {label} API key configured", "llm_unavailable")
     data, media_type = decode_image(image_base64)
     aspect = image_aspect(data, media_type)
@@ -375,12 +377,19 @@ async def layout_from_photo(
             from openai import AsyncOpenAI
 
             client = AsyncOpenAI(api_key=api_key, timeout=timeout_s, max_retries=0)
+        elif provider == "openrouter":
+            from app.commentary.openrouter import openrouter_client
+
+            client = openrouter_client(api_key or "", timeout_s)
         else:
             from anthropic import AsyncAnthropic
 
             client = AsyncAnthropic(api_key=api_key, timeout=timeout_s, max_retries=0)
+    # OpenRouter takes the same Responses API request as OpenAI.
     backend = (
-        OpenAIVision(client, reasoning_effort) if provider == "openai" else AnthropicVision(client)
+        AnthropicVision(client)
+        if provider == "anthropic"
+        else OpenAIVision(client, reasoning_effort)
     )
     prompt = PROMPT.replace("{language}", _LANGUAGE_NAMES.get(language, "English"))
     try:
@@ -396,7 +405,7 @@ async def layout_from_photo(
         raise VisionError(503, "The vision model timed out", "llm_unavailable") from exc
     except Exception as exc:  # noqa: BLE001 - map every SDK failure to an API error code
         status = getattr(exc, "status_code", None)
-        if status in (401, 403, 404):
+        if status in (401, 402, 403, 404):
             raise VisionError(
                 503, f"Vision model unavailable (HTTP {status})", "llm_unavailable"
             ) from exc

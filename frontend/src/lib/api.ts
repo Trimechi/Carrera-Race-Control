@@ -25,6 +25,8 @@ import type {
   GarageCar,
   PairingState,
   PinStatus,
+  LineTest,
+  OpenRouterModels,
 } from './types'
 
 /**
@@ -178,6 +180,10 @@ export const api = {
   confirmPairing: () => request<PairingState>('POST', '/api/pairing/confirm'),
   cancelPairing: () => request<PairingState>('DELETE', '/api/pairing'),
   garage: () => request<{ cars: GarageCar[] }>('GET', '/api/garage'),
+  // ---- OpenRouter model picker (docs/PROTOCOL.md "OpenRouter")
+  openrouterModels: () => request<OpenRouterModels>('GET', '/api/openrouter/models'),
+  testOpenrouter: (model: string, language: Language) =>
+    request<LineTest>('POST', '/api/openrouter/test', { model, language }),
   // ---- race director PIN (docs/PROTOCOL.md "Race director PIN")
   pinStatus: () => request<PinStatus>('GET', '/api/pin'),
   unlockPin: (pin: string) => request<PinStatus>('POST', '/api/pin/unlock', { pin }),

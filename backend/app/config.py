@@ -50,6 +50,10 @@ class AppConfig(BaseSettings):
     openai_vision_model: str = "gpt-5.4"
     # Reasoning effort of the photo-to-map call (the commentary call always uses "none").
     openai_vision_reasoning: Literal["none", "minimal", "low", "medium", "high"] = "low"
+    # OpenRouter: one key, models of many providers. Both models can be changed in Settings.
+    openrouter_api_key: SecretStr | None = None
+    openrouter_model: str = "openai/gpt-5.4-mini"
+    openrouter_vision_model: str = "openai/gpt-5.4"
 
     track_mode: TrackMode = "simulator"
     track_address: str | None = None
@@ -133,3 +137,6 @@ class AppConfig(BaseSettings):
 
     def has_openai_key(self) -> bool:
         return bool(self.openai_api_key and self.openai_api_key.get_secret_value())
+
+    def has_openrouter_key(self) -> bool:
+        return bool(self.openrouter_api_key and self.openrouter_api_key.get_secret_value())

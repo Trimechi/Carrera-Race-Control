@@ -60,6 +60,7 @@ Das Skript fragt am Anfang nach:
 
 - der **Rennleiter-PIN** (4 bis 12 Ziffern, zweimal). Beim Tippen erscheint nichts, das ist normal.
 - dem **ElevenLabs-Schlüssel**. Lässt du ihn leer, spricht die kostenlose Piper-Stimme.
+- dem **OpenRouter-Schlüssel**. Damit schreibt eine KI die Kommentare. Lässt du ihn leer, nimmt die App fertige Sätze.
 
 Der Rest läuft allein und dauert einige Minuten. Am Ende stehen die Adressen für die anderen Geräte. Starte dann neu:
 
@@ -72,7 +73,8 @@ sudo reboot
 1. Race Control erscheint im Vollbild. Stelle oben rechts die Sprache auf **DE**. Dafür wird nach der PIN gefragt.
 2. Tippe oben auf **Rennleiter**, um zu entsperren, und stelle in den Einstellungen die Kommentarsprache ein.
 3. Willst du die Daten vom Tuxedo übernehmen, öffne Race Control **dort** im Browser unter der Adresse des iMac, zum Beispiel `http://giebelring.local:8000`. Unter **Event** importierst du die Datei aus Schritt 1.
-4. Tippe auf **Wieder sperren**.
+4. Mit OpenRouter-Schlüssel: Wähle in den Einstellungen unter **Kommentar** den KI-Anbieter **OpenRouter** und ein Modell, drücke **Testen** und speichere.
+5. Tippe auf **Wieder sperren**.
 
 **Control Unit anschließen:** Wähle auf der Übersicht Bluetooth oder Seriell, drücke **Suchen**, wähle das Gerät und **Verbinden**. Nach jedem Einschalten muss einmal **Verbinden** gedrückt werden, das geht ohne PIN.
 

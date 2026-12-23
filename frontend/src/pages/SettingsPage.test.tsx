@@ -7,7 +7,7 @@ import { SettingsPage } from './SettingsPage'
 describe('SettingsPage AI provider', () => {
   beforeEach(() => {
     useStore.setState({
-      settings: settingsResponse({ keys: { elevenlabs: false, anthropic: true, openai: false } }),
+      settings: settingsResponse({ keys: { elevenlabs: false, anthropic: true, openai: false, openrouter: false } }),
       language: 'en',
     })
   })
@@ -25,7 +25,7 @@ describe('SettingsPage AI provider', () => {
     render(<SettingsPage />)
     const select = screen.getByTestId('llm-provider') as HTMLSelectElement
     expect(select.value).toBe('anthropic')
-    expect([...select.options].map((o) => o.value)).toEqual(['anthropic', 'openai'])
+    expect([...select.options].map((o) => o.value)).toEqual(['anthropic', 'openai', 'openrouter'])
     fireEvent.change(select, { target: { value: 'openai' } })
     fireEvent.click(screen.getByRole('button', { name: /save/i }))
     await waitFor(() => expect(srv.puts).toHaveLength(1))

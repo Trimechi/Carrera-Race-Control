@@ -50,6 +50,13 @@ from app.avatars import AvatarStore
 from app.commentary.context import EventCommentary, build_event_commentary
 from app.commentary.director import CommentaryDirector
 from app.commentary.llm import AnthropicWriter, LineWriter, OpenAIWriter, TemplateWriter
+from app.commentary.openrouter import (
+    TEST_TIMEOUT_S,
+    ModelCatalog,
+    OpenRouterError,
+    OpenRouterWriter,
+    run_line_test,
+)
 from app.commentary.stt import (
     ElevenLabsTranscriber,
     OpenAITranscriber,
@@ -318,6 +325,7 @@ class RaceController:
         self.engine_clock = ScaledClock()
         self.engine = RaceEngine(self.settings.cars, self.settings.race, clock=self.engine_clock)
         self._vision_client = vision_client
+        self.model_catalog = ModelCatalog()
         self._photo_lock = asyncio.Lock()  # one (costly) photo conversion at a time
         self._layout: TrackLayout | None = None
         self._refresh_layout()
@@ -401,14 +409,17 @@ class RaceController:
             settings.commentary.language = self.config.commentary_lang
             # The LLM writes the lines whenever a key exists; an explicit choice is never flipped.
             settings.commentary.llm_enabled = (
-                self.config.has_anthropic_key() or self.config.has_openai_key()
+                self.config.has_anthropic_key()
+                or self.config.has_openai_key()
+                or self.config.has_openrouter_key()
             )
-            # The provider whose key exists, preferring Anthropic.
-            settings.commentary.llm_provider = (
-                "openai"
-                if self.config.has_openai_key() and not self.config.has_anthropic_key()
-                else "anthropic"
-            )
+            # The provider whose key exists: Anthropic, then OpenAI, then OpenRouter.
+            if self.config.has_anthropic_key():
+                settings.commentary.llm_provider = "anthropic"
+            elif self.config.has_openai_key():
+                settings.commentary.llm_provider = "openai"
+            elif self.config.has_openrouter_key():
+                settings.commentary.llm_provider = "openrouter"
             settings.track = TrackSettings(
                 mode=self.config.track_mode, address=self.config.track_address
             )
@@ -431,37 +442,65 @@ class RaceController:
             language_code=self.settings.commentary.language,
         )
 
-    def _writer_key(self) -> tuple[str, bool]:
+    def _writer_key(self) -> tuple[str, bool, str]:
+        """What the writer depends on: provider, whether its key exists, model."""
+        cfg = self.config
         provider = self.settings.commentary.llm_provider
-        has_key = (
-            self.config.has_openai_key()
-            if provider == "openai"
-            else self.config.has_anthropic_key()
-        )
-        return provider, has_key
+        if provider == "openai":
+            return provider, cfg.has_openai_key(), cfg.openai_model
+        if provider == "openrouter":
+            model = self.settings.commentary.openrouter_model or cfg.openrouter_model
+            return provider, cfg.has_openrouter_key(), model
+        return provider, cfg.has_anthropic_key(), cfg.anthropic_model
 
     def _build_writer(self) -> LineWriter:
         # The director only uses the writer when settings.commentary.llm_enabled is on, so
         # with a key present the chosen provider's writer is always wired and toggling works
         # live. A provider without a key falls back to the templates.
-        provider, has_key = self._writer_key()
+        provider, has_key, model = self._writer_key()
         if not has_key:
             return TemplateWriter()
         if provider == "openai":
             assert self.config.openai_api_key is not None
-            return OpenAIWriter(
-                self.config.openai_api_key.get_secret_value(), model=self.config.openai_model
-            )
+            return OpenAIWriter(self.config.openai_api_key.get_secret_value(), model=model)
+        if provider == "openrouter":
+            assert self.config.openrouter_api_key is not None
+            return OpenRouterWriter(self.config.openrouter_api_key.get_secret_value(), model=model)
         assert self.config.anthropic_api_key is not None
-        return AnthropicWriter(
-            self.config.anthropic_api_key.get_secret_value(), model=self.config.anthropic_model
-        )
+        return AnthropicWriter(self.config.anthropic_api_key.get_secret_value(), model=model)
 
     def _refresh_writer(self) -> None:
         if self._writer_injected or self._writer_key() == self._writer_signature:
             return
         self._writer_signature = self._writer_key()
         self._switchable.inner = self._build_writer()
+
+    async def openrouter_models(self) -> dict[str, Any]:
+        """The model picker's list and the defaults an empty setting stands for."""
+        try:
+            models = await self.model_catalog.models()
+        except OpenRouterError as exc:
+            raise ControllerError(exc.status, exc.detail, exc.code) from exc
+        return {
+            "models": [m.model_dump() for m in models],
+            "default_model": self.config.openrouter_model,
+            "default_vision_model": self.config.openrouter_vision_model,
+        }
+
+    async def openrouter_test(self, model: str, language: str) -> dict[str, Any]:
+        """One sample line from ``model`` ("" = the default), with its response time."""
+        key = self.config.openrouter_api_key
+        if key is None or not self.config.has_openrouter_key():
+            raise ControllerError(503, "No OpenRouter API key configured", "llm_unavailable")
+        writer = OpenRouterWriter(
+            key.get_secret_value(),
+            model=model or self.config.openrouter_model,
+            timeout_s=TEST_TIMEOUT_S + 5,  # run_line_test ends it first, with a clear error
+        )
+        try:
+            return (await run_line_test(writer, language)).model_dump()
+        except OpenRouterError as exc:
+            raise ControllerError(exc.status, exc.detail, exc.code) from exc
 
     def _default_track(self, mode: TrackMode, address: str | None) -> TrackInterface:
         if mode == "simulator":
@@ -1421,11 +1460,19 @@ class RaceController:
             wants_openai and not self.config.has_openai_key() and self.config.has_anthropic_key()
         )
         use_openai = wants_openai and not fell_back
-        provider: Literal["anthropic", "openai"] = "openai" if use_openai else "anthropic"
-        key = self.config.openai_api_key if use_openai else self.config.anthropic_api_key
-        model = (
-            self.config.openai_vision_model if use_openai else self.config.anthropic_vision_model
-        )
+        provider: Literal["anthropic", "openai", "openrouter"]
+        if self.settings.commentary.llm_provider == "openrouter":
+            provider, key = "openrouter", self.config.openrouter_api_key
+            model = (
+                self.settings.commentary.openrouter_vision_model
+                or self.config.openrouter_vision_model
+            )
+        elif use_openai:
+            provider, key = "openai", self.config.openai_api_key
+            model = self.config.openai_vision_model
+        else:
+            provider, key = "anthropic", self.config.anthropic_api_key
+            model = self.config.anthropic_vision_model
         if self._photo_lock.locked():
             raise ControllerError(429, "Another photo is being analysed", "photo_busy")
         async with self._photo_lock:

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { CarsSection } from '../components/CarsSection'
 import { IncidentRulesFields, PitRulesFields } from '../components/RulesEditor'
+import { OpenRouterSettings } from '../components/OpenRouterSettings'
 import { ShortcutsSection } from '../components/ShortcutsSection'
 import { LogosSection } from '../components/LogosSection'
 import { useT } from '../i18n/useT'
@@ -183,8 +184,12 @@ export function SettingsPage() {
             >
               <option value="anthropic">Anthropic</option>
               <option value="openai">OpenAI</option>
+              <option value="openrouter">OpenRouter</option>
             </select>
           </Field>
+          {s.commentary.llm_provider === 'openrouter' && (
+            <OpenRouterSettings commentary={s.commentary} hasKey={loaded.keys.openrouter} onChange={editCom} />
+          )}
           <Field label={t('settings.voice_id')}>
             <input
               className={input}
@@ -241,6 +246,7 @@ export function SettingsPage() {
           <KeyBadge ok={loaded.keys.elevenlabs} label="ElevenLabs" />
           <KeyBadge ok={loaded.keys.anthropic} label="Anthropic" />
           <KeyBadge ok={loaded.keys.openai} label="OpenAI" />
+          <KeyBadge ok={loaded.keys.openrouter} label="OpenRouter" />
         </div>
         <p className="mt-2 text-sm text-dim">{t('settings.keys_hint')}</p>
       </section>

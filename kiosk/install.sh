@@ -74,6 +74,7 @@ ask() {
   local again
   PIN=""
   EL_KEY=""
+  OR_KEY=""
   if [ -f "$APP_DIR/.env" ] && grep -q '^RACE_PIN=.' "$APP_DIR/.env"; then
     echo "Die vorhandene Rennleiter-PIN und die Schlüssel bleiben. Mit Enter überspringen."
   fi
@@ -86,6 +87,7 @@ ask() {
     echo "Die beiden Eingaben sind verschieden."
   done
   read -rsp "ElevenLabs-Schlüssel (leer lassen für die kostenlose Piper-Stimme): " EL_KEY; echo
+  read -rsp "OpenRouter-Schlüssel für KI-Kommentare (leer lassen, wenn du keinen hast): " OR_KEY; echo
 }
 
 install_packages() {
@@ -176,6 +178,7 @@ install_app() {
   chmod 600 "$APP_DIR/.env"
   if [ -n "$PIN" ]; then set_env RACE_PIN "$PIN"; fi
   if [ -n "$EL_KEY" ]; then set_env ELEVENLABS_API_KEY "$EL_KEY"; fi
+  if [ -n "$OR_KEY" ]; then set_env OPENROUTER_API_KEY "$OR_KEY"; fi
   # Namen und Adressen, unter denen andere Geräte die App öffnen.
   local host ip hosts
   host="$(hostname | cut -d. -f1 | tr '[:upper:]' '[:lower:]')"

@@ -215,6 +215,9 @@ Set variables in the environment or in a `.env` file at the repo root or in `bac
 | `TTS_PROVIDER` | `auto` | `auto`, `elevenlabs` or `piper`. `auto` uses ElevenLabs when its key is set, otherwise local Piper voices. |
 | `ANTHROPIC_API_KEY` | none | Enables LLM written color lines (turn them on in Settings). |
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Model used for those lines. |
+| `OPENROUTER_API_KEY` | none | One key for the models of many providers. Choose OpenRouter as AI provider in Settings. |
+| `OPENROUTER_MODEL` | `openai/gpt-5.4-mini` | OpenRouter model for the commentary lines while none is picked in Settings. |
+| `OPENROUTER_VISION_MODEL` | `openai/gpt-5.4` | OpenRouter model for the photo-to-map while none is picked in Settings. |
 | `TRACK_MODE` | `simulator` | `simulator`, `ble` or `serial`. Only the simulator connects automatically. If unset, the mode last used in the UI is kept. |
 | `TRACK_ADDRESS` | none | BLE address (or UUID on macOS) or serial port (`COM3`, `/dev/ttyUSB0`). |
 | `COMMENTARY_LANG` | `it` | Commentary language for a fresh settings database (`it`, `en` or `de`). Afterwards change it in Settings. |
@@ -237,6 +240,7 @@ Without `RACE_PIN` the API has no authentication: keep it on `127.0.0.1` (the de
 - **Local voice with Piper**: free and offline, no key. In `backend/`: `uv sync --extra piper`, then `uv run python -m piper.download_voices --data-dir data/piper de_DE-thorsten-medium`. The voice whose name starts with the commentary language is used (`de_...` for German); with several, put the name of one in "Voice ID". `piper-tts` is GPL-3.0 and therefore an optional extra. Budgets do not apply.
 - **Budgets**: a session and a monthly character budget (Settings). Over budget, or on any TTS error such as a missing key or rate limiting, the commentary silently falls back to text only.
 - **LLM (optional)**: with `ANTHROPIC_API_KEY` and "AI-written lines" enabled, every line is written live by an Anthropic Haiku model from the race situation (one short sentence, only the given facts), with the templates as instant fallback on timeout, error or rate limit. Fresh installs with a key get it enabled; existing installs must tick "AI-written lines (LLM)" in Settings once.
+- **OpenRouter (optional)**: with `OPENROUTER_API_KEY`, choose OpenRouter as AI provider in Settings and pick one model for the lines and one for the photo-to-map. "Test" writes a sample line and shows the response time: a line that takes longer than 2.5 seconds is replaced by a template. Driver names and event notes are sent to OpenRouter and to the host of the model; set a credit limit on the key. Voice input still needs ElevenLabs or OpenAI.
 - **Audio output**: "This browser" streams the audio to the page (click anywhere once to allow audio, browsers block autoplay). "Server speakers" plays on the machine running the backend through `ffplay`; install FFmpeg and make sure `ffplay` is on the `PATH`, otherwise the app logs it and uses the browser.
 - **Filler lines** (two checkboxes in Settings): the pace car going out and coming back, and an invented weather report before the race. The report delays the start until it has been spoken; muted, text-only or started with the button on the Control Unit, nothing waits. The pace car is noticed only when it is called from the app, the Control Unit does not report its own button.
 - Mute and volume are in the commentary panel.

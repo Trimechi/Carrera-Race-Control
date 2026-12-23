@@ -57,7 +57,7 @@ Snapshot = {
   muted: boolean,
 }
 SettingsResponse = Settings & {
-  keys: { elevenlabs: boolean, anthropic: boolean, openai: boolean },  // configured or not; never the values
+  keys: { elevenlabs: boolean, anthropic: boolean, openai: boolean, openrouter: boolean },  // configured or not; never the values
 }
 RaceSummary = {
   id: number, started_at: string, finished_at: string | null,
@@ -98,6 +98,9 @@ RaceDetail = Omit<RaceSummary, "laps"> & {   // `laps` is the lap list here, not
 | `logo_not_found` | 404 | unknown logo id |
 | `incident_not_found` | 404 | `POST /api/race/incidents/{address}/clear` for a car without an open incident |
 | `race_not_running` | 409 | incident report / clear while the race is not RUNNING or PAUSED |
+| `llm_models_unavailable` | 503 | `GET /api/openrouter/models`: the list could not be read |
+| `llm_key_rejected`, `llm_no_credit`, `llm_busy`, `llm_timeout`, `llm_empty` | 503 | `POST /api/openrouter/test`: key refused, credit used up, rate limit, no answer within 20 s, answer without text |
+| `llm_model_rejected` | 422 | `POST /api/openrouter/test`: unknown model, or it does not take the request |
 | `invalid_request` | 422 | the request body / query does not match the schema |
 | `forbidden_origin` | 403 | cross-origin state-changing request (see "Security") |
 | `pin_required` | 401 | a protected change without the race director PIN (see "Race director PIN") |
@@ -143,12 +146,26 @@ sends UI strings: it sends codes (`error_code`, event `type`, enums) and the
 frontend translates them with its own dictionaries (`frontend/src/i18n/`).
 `Settings.ui_language` selects the UI language; `Settings.commentary.language`
 selects the commentator's language independently.
-`Settings.commentary.llm_provider` (`"anthropic"` default, or `"openai"`) selects which LLM
+`Settings.commentary.llm_provider` (`"anthropic"` default, `"openai"` or `"openrouter"`) selects which LLM
 writes the commentary lines and reads track photos; a fresh settings database picks the
 provider whose key exists, preferring Anthropic. REST `detail` messages are
 English and meant for logs; the UI shows a translated message keyed on HTTP
 status / known codes, falling back to `detail`. Commentary text is produced
 in the selected language by the backend (`templates_en.py`, `templates_it.py`).
+
+## OpenRouter
+
+`Settings.commentary.openrouter_model` and `openrouter_vision_model` are OpenRouter model ids;
+`""` stands for `OPENROUTER_MODEL` / `OPENROUTER_VISION_MODEL`.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/api/openrouter/models` | – | `{"models": OpenRouterModel[], "default_model": str, "default_vision_model": str}` |
+| POST | `/api/openrouter/test` | `{"model": str, "language": "en"\|"it"\|"de"}` | `{"text": str, "ms": int, "limit_ms": int, "fast_enough": bool, "short_enough": bool}` |
+
+`OpenRouterModel = {"id", "name", "vision", "always_reasons", "input_usd", "output_usd"}` (USD per
+million tokens, null when it varies). The backend reads the public list without the key and keeps
+it for an hour. The test costs a little credit and needs the race director PIN when one is set.
 
 ## WebSocket `/ws`
 
@@ -214,7 +231,7 @@ crossing (`total_time_ms`) and the next declared sensor, or a full lap.
 
 `from-photo` sends the image to the selected AI provider (`Settings.commentary.llm_provider`;
 Anthropic with `ANTHROPIC_VISION_MODEL`, or OpenAI with `OPENAI_VISION_MODEL` when its key is
-configured; if OpenAI is selected without its key, Anthropic is used when its key exists and
+configured, or OpenRouter with the vision model from the settings; if OpenAI is selected without its key, Anthropic is used when its key exists and
 the draft `notes` say so, otherwise `llm_unavailable` names OpenAI),
 which returns the centre line in driving order. Providers may retain API inputs for a limited
 period for abuse monitoring (OpenAI about 30 days, unless zero data retention applies); the UI

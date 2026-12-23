@@ -256,6 +256,8 @@ class AnthropicWriter:
 class OpenAIWriter:
     """Same behaviour as :class:`AnthropicWriter`, through the OpenAI Responses API."""
 
+    label = "OpenAI"
+
     def __init__(
         self,
         api_key: str,
@@ -294,42 +296,52 @@ class OpenAIWriter:
         status = getattr(exc, "status_code", None)
         if status in (401, 403):
             self._disabled = True
-            self._log_once("auth", "OpenAI rejected the API key (HTTP %s), LLM off", status)
+            self._log_once("auth", "%s rejected the API key (HTTP %s), LLM off", self.label, status)
         elif status == 429:
             self._backoff_until = self._clock() + RATE_LIMIT_BACKOFF_S
-            self._log_once("429", "OpenAI rate limit (429), using templates for a while")
+            self._log_once("429", "%s rate limit (429), using templates for a while", self.label)
         else:
             self._backoff_until = self._clock() + ERROR_BACKOFF_S
             self._log_once(
                 f"err:{type(exc).__name__}",
-                "OpenAI error (%s), using templates for a while",
+                "%s error (%s), using templates for a while",
+                self.label,
                 type(exc).__name__,
             )
+
+    def _request(self, candidate: Candidate, context: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "model": self.model,
+            "instructions": build_system_prompt(candidate.language, candidate.tone),
+            "input": build_user_message(candidate, context),
+            "max_output_tokens": self.max_output_tokens,
+            # No reasoning: it would eat the output budget and add latency.
+            "reasoning": {"effort": "none"},
+            "store": False,
+        }
+
+    async def _create(self, candidate: Candidate, context: dict[str, Any]) -> Any:
+        return await self._client.responses.create(**self._request(candidate, context))
+
+    async def generate(self, candidate: Candidate, context: dict[str, Any]) -> str:
+        """The model's raw answer. Raises on any failure (used by the test button)."""
+        return response_text(await self._create(candidate, context))
 
     async def write_line(self, candidate: Candidate, context: dict[str, Any]) -> str:
         if not self.available:
             return candidate.text
         try:
             response = await asyncio.wait_for(
-                self._client.responses.create(
-                    model=self.model,
-                    instructions=build_system_prompt(candidate.language, candidate.tone),
-                    input=build_user_message(candidate, context),
-                    max_output_tokens=self.max_output_tokens,
-                    # No reasoning: it would eat the output budget and add latency.
-                    reasoning={"effort": "none"},
-                    store=False,
-                ),
-                timeout=self.timeout_s,
+                self._create(candidate, context), timeout=self.timeout_s
             )
-            text = response_text(response)
-            text = text.strip().strip("\"'«»“”").strip()
+            text = clean_line(response_text(response))
             if not text:
                 if getattr(response, "status", None) == "incomplete":
                     details = getattr(response, "incomplete_details", None)
                     self._log_once(
                         "incomplete",
-                        "OpenAI response incomplete (%s), using template text",
+                        "%s response incomplete (%s), using template text",
+                        self.label,
                         getattr(details, "reason", None) or "unknown reason",
                     )
                 return candidate.text
@@ -340,11 +352,16 @@ class OpenAIWriter:
         except asyncio.CancelledError:
             raise
         except TimeoutError:
-            self._log_once("timeout", "OpenAI call timed out, using template text")
+            self._log_once("timeout", "%s call timed out, using template text", self.label)
             return candidate.text
         except Exception as exc:  # noqa: BLE001 - never let the LLM break commentary
             self._handle_error(exc)
             return candidate.text
+
+
+def clean_line(text: str) -> str:
+    """Without surrounding spaces and quotes."""
+    return text.strip().strip("\"'«»“”„").strip()
 
 
 def response_text(response: Any) -> str:

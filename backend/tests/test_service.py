@@ -50,6 +50,7 @@ def make_config(tmp_path: Path, **overrides: Any) -> AppConfig:
         "elevenlabs_voice_id": None,
         "anthropic_api_key": None,
         "openai_api_key": None,
+        "openrouter_api_key": None,
         "replay_file": None,
         "commentary_lang": "it",
         "sim_cars": 3,
@@ -1024,6 +1025,8 @@ def test_fresh_db_seeds_the_provider_whose_key_exists(tmp_path: Path) -> None:
     assert (both.llm_provider, both.llm_enabled) == ("anthropic", True)
     only_openai = seeded(openai_api_key="o")
     assert (only_openai.llm_provider, only_openai.llm_enabled) == ("openai", True)
+    only_openrouter = seeded(openrouter_api_key="r")
+    assert (only_openrouter.llm_provider, only_openrouter.llm_enabled) == ("openrouter", True)
     none = seeded()
     assert (none.llm_provider, none.llm_enabled) == ("anthropic", False)
 

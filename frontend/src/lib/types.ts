@@ -338,7 +338,10 @@ export interface CommentarySettings {
   verbosity: Verbosity
   tts_enabled: boolean
   llm_enabled: boolean
-  llm_provider: 'anthropic' | 'openai'
+  llm_provider: 'anthropic' | 'openai' | 'openrouter'
+  /** OpenRouter model ids; '' = the backend default. */
+  openrouter_model: string
+  openrouter_vision_model: string
   audio_output: 'browser' | 'local'
   pace_car_comments: boolean
   weather_report: boolean
@@ -362,7 +365,7 @@ export interface Settings {
 }
 
 export interface SettingsResponse extends Settings {
-  keys: { elevenlabs: boolean; anthropic: boolean; openai: boolean }
+  keys: { elevenlabs: boolean; anthropic: boolean; openai: boolean; openrouter: boolean }
 }
 
 // ------------------------------------------------------------------ REST shapes
@@ -537,4 +540,29 @@ export interface PinStatus {
   enabled: boolean
   unlocked: boolean
   locks_in_s: number
+}
+
+/** `GET /api/openrouter/models`. Prices in USD per million tokens, null when they vary. */
+export interface OpenRouterModel {
+  id: string
+  name: string
+  vision: boolean
+  always_reasons: boolean
+  input_usd: number | null
+  output_usd: number | null
+}
+
+export interface OpenRouterModels {
+  models: OpenRouterModel[]
+  default_model: string
+  default_vision_model: string
+}
+
+/** `POST /api/openrouter/test`: one sample line and how long it took. */
+export interface LineTest {
+  text: string
+  ms: number
+  limit_ms: number
+  fast_enough: boolean
+  short_enough: boolean
 }

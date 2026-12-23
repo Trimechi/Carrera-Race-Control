@@ -41,6 +41,7 @@ class Keys(BaseModel):
     elevenlabs: bool
     anthropic: bool
     openai: bool
+    openrouter: bool
 
 
 class SettingsResponse(Settings):
@@ -58,6 +59,7 @@ def _settings_response(ctl: RaceController) -> SettingsResponse:
             elevenlabs=ctl.config.has_elevenlabs_key(),
             anthropic=ctl.config.has_anthropic_key(),
             openai=ctl.config.has_openai_key(),
+            openrouter=ctl.config.has_openrouter_key(),
         ),
     )
 

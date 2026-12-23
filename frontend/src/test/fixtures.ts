@@ -17,6 +17,8 @@ export function settingsResponse(over: Partial<SettingsResponse> = {}): Settings
       tts_enabled: false,
       llm_enabled: false,
       llm_provider: 'anthropic',
+      openrouter_model: '',
+      openrouter_vision_model: '',
       audio_output: 'browser',
       pace_car_comments: true,
       weather_report: true,
@@ -26,7 +28,7 @@ export function settingsResponse(over: Partial<SettingsResponse> = {}): Settings
     track: { mode: 'simulator', address: null, layout: 'Default' },
     race: emptyRace.config,
     shortcuts: {},
-    keys: { elevenlabs: false, anthropic: false, openai: false },
+    keys: { elevenlabs: false, anthropic: false, openai: false, openrouter: false },
     ...over,
   }
 }
