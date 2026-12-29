@@ -185,6 +185,8 @@ In the web UI, choose "Bluetooth (BLE)" or "Serial", press Scan, select the devi
 
 On macOS the BLE address is a CoreBluetooth UUID instead of a MAC address; use whatever the scan prints.
 
+A self-built USB cable for the CU (FTDI adapter + PS/2 cable) is described in German in [docs/CU-Kabel.md](docs/CU-Kabel.md).
+
 ### Recording and replaying a session
 
 ```bash

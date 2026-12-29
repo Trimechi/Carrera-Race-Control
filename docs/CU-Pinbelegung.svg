@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420" role="img" aria-labelledby="title desc">
+  <title id="title">Carrera CU 30352 – PC-Unit Mini-DIN-6, Kontaktansichten</title>
+  <desc id="desc">Buchse: Pin 6 links oben, 5 rechts oben, 4 links mittig, 3 rechts mittig, 2 links unten, 1 rechts unten. Stecker frontal spiegelbildlich. Nur 1, 2 und 5 mit dem USB-TTL-Adapter verbinden, nach Prüfung am Gerät.</desc>
+  <rect x="1" y="1" width="918" height="418" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+  <g font-family="system-ui, Arial, sans-serif" fill="#172033">
+    <text x="460" y="35" text-anchor="middle" font-size="24" font-weight="700">Carrera CU 30352 · PC-UNIT (Mini-DIN-6)</text>
+    <text x="230" y="73" text-anchor="middle" font-size="19" font-weight="700">Buchse an der CU</text>
+    <text x="230" y="95" text-anchor="middle" font-size="13">Blick frontal in die Buchse</text>
+    <text x="690" y="73" text-anchor="middle" font-size="19" font-weight="700">Kabelstecker</text>
+    <text x="690" y="95" text-anchor="middle" font-size="13">Blick auf die Kontaktstifte (nicht Lötseite)</text>
+    <g fill="#f1f5f9" stroke="#334155" stroke-width="3">
+      <circle cx="230" cy="213" r="103"/>
+      <circle cx="690" cy="213" r="103"/>
+    </g>
+    <g fill="#fff" stroke="#334155" stroke-width="2">
+      <rect x="222" y="137" width="16" height="39" rx="2"/>
+      <rect x="682" y="137" width="16" height="39" rx="2"/>
+    </g>
+    <g font-size="15" font-weight="800" text-anchor="middle" dominant-baseline="central">
+      <g fill="#fcd9d6" stroke="#c24135" stroke-width="2">
+        <circle cx="185" cy="156" r="18"/><circle cx="735" cy="156" r="18"/>
+      </g>
+      <g fill="#dbe4ec" stroke="#34475c" stroke-width="2">
+        <circle cx="275" cy="156" r="18"/><circle cx="645" cy="156" r="18"/>
+      </g>
+      <g fill="#ffefb8" stroke="#a56f0b" stroke-width="2">
+        <circle cx="163" cy="213" r="18"/><circle cx="757" cy="213" r="18"/>
+      </g>
+      <g fill="#e9edf1" stroke="#64748b" stroke-width="2">
+        <circle cx="297" cy="213" r="18"/><circle cx="623" cy="213" r="18"/>
+      </g>
+      <g fill="#d5efdc" stroke="#287447" stroke-width="2">
+        <circle cx="197" cy="267" r="18"/><circle cx="263" cy="267" r="18"/>
+        <circle cx="657" cy="267" r="18"/><circle cx="723" cy="267" r="18"/>
+      </g>
+      <g fill="#172033" stroke="none">
+        <text x="185" y="156">6</text><text x="735" y="156">6</text>
+        <text x="275" y="156">5</text><text x="645" y="156">5</text>
+        <text x="163" y="213">4</text><text x="757" y="213">4</text>
+        <text x="297" y="213">3</text><text x="623" y="213">3</text>
+        <text x="197" y="267">2</text><text x="723" y="267">2</text>
+        <text x="263" y="267">1</text><text x="657" y="267">1</text>
+      </g>
+    </g>
+    <g font-size="13" stroke="none" text-anchor="middle">
+      <text x="105" y="141" fill="#a62b23" font-weight="700">Fahrspannung</text>
+      <text x="354" y="141" font-weight="700">GND</text>
+      <text x="103" y="217" fill="#855500" font-weight="700">+5 V</text>
+      <text x="357" y="217" fill="#64748b">n. c.</text>
+      <text x="175" y="307" fill="#205e39" font-weight="700">RX (CU)</text>
+      <text x="285" y="307" fill="#205e39" font-weight="700">TX (CU)</text>
+      <text x="815" y="141" fill="#a62b23" font-weight="700">Fahrspannung</text>
+      <text x="566" y="141" font-weight="700">GND</text>
+      <text x="817" y="217" fill="#855500" font-weight="700">+5 V</text>
+      <text x="563" y="217" fill="#64748b">n. c.</text>
+      <text x="635" y="307" fill="#205e39" font-weight="700">TX (CU)</text>
+      <text x="745" y="307" fill="#205e39" font-weight="700">RX (CU)</text>
+    </g>
+    <line x1="30" y1="334" x2="890" y2="334" stroke="#cbd5e1"/>
+    <text x="460" y="360" text-anchor="middle" font-size="15" font-weight="700">Anschluss nach Verifikation: 1 → Adapter RX · 2 ← Adapter TX (1 kΩ) · 5 ↔ Adapter GND</text>
+    <text x="460" y="383" text-anchor="middle" font-size="14" fill="#a62b23">Pins 3, 4 und 6 nicht anschließen; VCC des USB-Adapters bleibt frei.</text>
+    <text x="460" y="403" text-anchor="middle" font-size="12" fill="#475569">Schematische Darstellung nach zwei Eigenbau-Dokumentationen; keine Herstellerfreigabe.</text>
+  </g>
+</svg>
