@@ -15,7 +15,7 @@ const CATALOG = {
 
 function setup(model: string, answer: { status: number; body: unknown }, hasKey = true) {
   const onChange = vi.fn()
-  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url) =>
     url === '/api/openrouter/models'
       ? new Response(JSON.stringify(CATALOG))
       : new Response(JSON.stringify(answer.body), { status: answer.status }),
