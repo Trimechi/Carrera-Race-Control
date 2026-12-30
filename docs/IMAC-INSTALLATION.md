@@ -1,4 +1,4 @@
-# Giebelring auf dem iMac installieren
+# Race Control auf dem iMac installieren
 
 Für den 21,5"-iMac Late 2012 mit SSD. Danach gilt:
 
@@ -24,7 +24,7 @@ Vom Tuxedo kannst du Strecke, Fahrer und Einstellungen mitnehmen: Öffne dort Ra
    - Sprache und Tastatur: Deutsch
    - Multimedia-Codecs installieren: ja
    - **Festplatte löschen und Linux Mint installieren**
-   - Name des Rechners: `giebelring`
+   - Name des Rechners: `race-control`
    - dein eigener Benutzer mit einem Passwort, das die Kinder nicht kennen
    - **Passwort zum Anmelden abfragen**, nicht „Automatisch anmelden“
 5. Starte neu und ziehe den Stick ab.
@@ -72,7 +72,7 @@ sudo reboot
 
 1. Race Control erscheint im Vollbild. Stelle oben rechts die Sprache auf **DE**. Dafür wird nach der PIN gefragt.
 2. Tippe oben auf **Rennleiter**, um zu entsperren, und stelle in den Einstellungen die Kommentarsprache ein.
-3. Willst du die Daten vom Tuxedo übernehmen, öffne Race Control **dort** im Browser unter der Adresse des iMac, zum Beispiel `http://giebelring.local:8000`. Unter **Event** importierst du die Datei aus Schritt 1.
+3. Willst du die Daten vom Tuxedo übernehmen, öffne Race Control **dort** im Browser unter der Adresse des iMac, zum Beispiel `http://race-control.local:8000`. Unter **Event** importierst du die Datei aus Schritt 1.
 4. Mit OpenRouter-Schlüssel: Wähle in den Einstellungen unter **Kommentar** den KI-Anbieter **OpenRouter** und ein Modell, drücke **Testen** und speichere.
 5. Tippe auf **Wieder sperren**.
 
@@ -99,8 +99,8 @@ Gestoppte und zurückgesetzte Rennen sind bewusst nicht geschützt. Nach 10 Minu
 | Zurück zu Race Control | Abmelden, dann am Anmeldebildschirm **Carrerabahn** wählen, oder neu starten |
 | Ausschalten | Einschaltknopf kurz drücken |
 | Im Internet surfen | auf deinem Desktop mit **Chromium**. Firefox zeigt auf diesem Rechner nur Race Control. |
-| App aktualisieren | `sudo giebelring-update` |
-| App neu starten | `sudo systemctl restart giebelring` |
+| App aktualisieren | `sudo race-control-update` |
+| App neu starten | `sudo systemctl restart race-control` |
 
 **PIN ändern oder vergessen:** Führe `sudo ./kiosk/install.sh` noch einmal aus und gib eine neue PIN ein. Das ist auch richtig, wenn sich die IP-Adresse geändert hat. Daten und Einstellungen bleiben erhalten.
 
@@ -112,10 +112,10 @@ Die Befehle mit `./kiosk/install.sh` führst du im Ordner `Carrera-Race-Control`
 
 | Problem | Lösung |
 |---|---|
-| Bildschirm bleibt nach dem Start dunkel | Einige Sekunden warten, Race Control startet noch. Sonst **Strg+Alt+J**, anmelden und `journalctl -u giebelring -n 50` ansehen. |
+| Bildschirm bleibt nach dem Start dunkel | Einige Sekunden warten, Race Control startet noch. Sonst **Strg+Alt+J**, anmelden und `journalctl -u race-control -n 50` ansehen. |
 | Strg+Alt+J reagiert nicht | **Strg+Alt+F3** öffnet eine Textanmeldung. Melde dich an und schalte den Kiosk ab (siehe oben). |
 | Andere Geräte zeigen „Invalid host header“ | Die Adresse hat sich geändert. Skript noch einmal ausführen. |
-| Andere Geräte finden den iMac nicht | IP-Adresse statt `giebelring.local` verwenden. Prüfen, ob das Gerät in einem anderen Netz oder VLAN ist und der Router Port 8000 dorthin durchlässt. |
+| Andere Geräte finden den iMac nicht | IP-Adresse statt `race-control.local` verwenden. Prüfen, ob das Gerät in einem anderen Netz oder VLAN ist und der Router Port 8000 dorthin durchlässt. |
 | Serielles Kabel wird nicht gefunden | Kabel abziehen, neu einstecken und wieder auf **Suchen** drücken. |
 | Kein Ton | Lautstärketasten der Tastatur drücken, auch die Stummtaste. Danach in Race Control Kommentar und Lautstärke prüfen. |
 | Kamera oder Mikrofon geht am Handy nicht | Browser erlauben das ohne HTTPS nur am iMac selbst. |

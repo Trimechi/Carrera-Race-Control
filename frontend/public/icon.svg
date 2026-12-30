@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Race Control</title>
+  <clipPath id="d"><circle cx="256" cy="284" r="96"/></clipPath>
+  <rect width="512" height="512" rx="112" fill="#12181f"/>
+  <!-- Drücker der Stoppuhr -->
+  <rect x="232" y="62" width="48" height="50" fill="#f4f6f8"/>
+  <rect x="198" y="34" width="116" height="44" rx="14" fill="#f4f6f8"/>
+  <rect x="-21" y="-16" width="42" height="40" rx="10" fill="#f4f6f8" transform="translate(398 142) rotate(45)"/>
+  <!-- Fahrbahn mit zwei Schlitzen -->
+  <circle cx="256" cy="284" r="186" fill="#f4f6f8"/>
+  <circle cx="256" cy="284" r="172" fill="#3a4652"/>
+  <circle cx="256" cy="284" r="153" fill="none" stroke="#12181f" stroke-width="7"/>
+  <circle cx="256" cy="284" r="122" fill="none" stroke="#12181f" stroke-width="7"/>
+  <!-- gefahrene Strecke -->
+  <path d="M256.0 131.0A153 153 0 0 1 391.1 355.8" fill="none" stroke="#ffb000" stroke-width="20" stroke-linecap="round"/>
+  <path d="M256.0 162.0A122 122 0 0 1 363.7 226.7" fill="none" stroke="#38b6ff" stroke-width="20" stroke-linecap="round"/>
+  <!-- Zielflagge -->
+  <circle cx="256" cy="284" r="96" fill="#f4f6f8"/>
+  <path clip-path="url(#d)" fill="#12181f" d="M154 182h34v34h-34zM154 250h34v34h-34zM154 318h34v34h-34zM188 216h34v34h-34zM188 284h34v34h-34zM188 352h34v34h-34zM222 182h34v34h-34zM222 250h34v34h-34zM222 318h34v34h-34zM256 216h34v34h-34zM256 284h34v34h-34zM256 352h34v34h-34zM290 182h34v34h-34zM290 250h34v34h-34zM290 318h34v34h-34zM324 216h34v34h-34zM324 284h34v34h-34zM324 352h34v34h-34z"/>
+</svg>

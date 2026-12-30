@@ -1,6 +1,6 @@
 # CU-Kabel: Control Unit per USB anschließen
 
-Diese Anleitung beschreibt den geplanten Eigenbau eines USB-TTL-Kabels zwischen der PC-Unit-Buchse der Carrera Control Unit (CU, 30352 / 20030352) und einem Rechner mit Giebelring. Es ist eine Alternative zur originalen Carrera PC-Unit beziehungsweise zum Bluetooth-Adapter AppConnect.
+Diese Anleitung beschreibt den geplanten Eigenbau eines USB-TTL-Kabels zwischen der PC-Unit-Buchse der Carrera Control Unit (CU, 30352 / 20030352) und einem Rechner mit Race Control. Es ist eine Alternative zur originalen Carrera PC-Unit beziehungsweise zum Bluetooth-Adapter AppConnect.
 
 **Stand: Belegung anhand zweier unabhängiger Eigenbau-Dokumentationen abgeglichen. Der Kabelaufbau wurde für dieses Projekt noch nicht am konkreten CU-Exemplar verifiziert.** Carrera selbst sieht für die PC-Schnittstelle die [originale PC-Unit](https://carrera-toys.com/de-eu/products/20030349-pc-unit) vor.
 
@@ -105,7 +105,7 @@ Die Konsole zeigt Timer- und Statusmeldungen der CU und berechnete Rundenzeiten.
 
 Bei weiterhin unklarer Belegung mit dem Simulator oder einem passenden Originaladapter weiterarbeiten.
 
-## 5. In Giebelring verbinden
+## 5. In Race Control verbinden
 
 In der Weboberfläche bei der Verbindung **Serial** wählen, **Scan** drücken, den ermittelten Port (z. B. `/dev/ttyUSB0`) auswählen und **Connect** drücken. Serielle Verbindungen werden nur auf Anforderung aufgebaut, nie automatisch beim Start.
 

@@ -10,14 +10,14 @@
 # Anleitung: docs/IMAC-INSTALLATION.md
 set -euo pipefail
 
-APP_DIR=/opt/giebelring
-APP_USER=giebelring
-APP_HOME=/var/lib/giebelring
+APP_DIR=/opt/race-control
+APP_USER=race-control
+APP_HOME=/var/lib/race-control
 KIOSK_USER=bahn
 PORT=8000
-NODE_DIR=/opt/giebelring-node
-LIGHTDM_CONF=/etc/lightdm/lightdm.conf.d/90-giebelring.conf
-FORCE_KIOSK=/etc/X11/Xsession.d/95giebelring
+NODE_DIR=/opt/race-control-node
+LIGHTDM_CONF=/etc/lightdm/lightdm.conf.d/90-race-control.conf
+FORCE_KIOSK=/etc/X11/Xsession.d/95race-control
 POLICIES=/etc/firefox/policies/policies.json
 VOICE=de_DE-thorsten-medium
 
@@ -31,7 +31,7 @@ STOPPED=0
 cleanup() {
   rm -rf "$TMP"
   # Mittendrin abgebrochen: den vorhandenen Dienst wieder starten.
-  if [ "$STOPPED" -eq 1 ]; then systemctl start giebelring || true; fi
+  if [ "$STOPPED" -eq 1 ]; then systemctl start race-control || true; fi
 }
 trap cleanup EXIT
 
@@ -50,10 +50,10 @@ check_system() {
 
 remove_kiosk() {
   step "Kiosk abschalten"
-  rm -f "$LIGHTDM_CONF" "$FORCE_KIOSK" /usr/share/xsessions/giebelring.desktop
+  rm -f "$LIGHTDM_CONF" "$FORCE_KIOSK" /usr/share/xsessions/race-control.desktop
   if [ -f "$POLICIES" ] && grep -q '"http://127.0.0.1/\*"' "$POLICIES"; then
     rm -f "$POLICIES"
-    if [ -f "$POLICIES.vor-giebelring" ]; then mv "$POLICIES.vor-giebelring" "$POLICIES"; fi
+    if [ -f "$POLICIES.vor-race-control" ]; then mv "$POLICIES.vor-race-control" "$POLICIES"; fi
   fi
   if id "$KIOSK_USER" >/dev/null 2>&1; then gpasswd -d "$KIOSK_USER" nopasswdlogin >/dev/null 2>&1 || true; fi
   echo "Fertig. Nach dem Neustart kommt der normale Anmeldebildschirm."
@@ -155,7 +155,7 @@ set_env() { # NAME WERT: Zeile in .env ersetzen oder anhängen
 
 install_app() {
   step "Race Control holen (Zweig $BRANCH) und bauen, das dauert einige Minuten"
-  if systemctl is-active --quiet giebelring; then systemctl stop giebelring; STOPPED=1; fi
+  if systemctl is-active --quiet race-control; then systemctl stop race-control; STOPPED=1; fi
   if [ -d "$APP_DIR/.git" ]; then
     as_app git -C "$APP_DIR" fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
     as_app git -C "$APP_DIR" checkout -B "$BRANCH" "origin/$BRANCH"
@@ -191,9 +191,9 @@ install_app() {
 
 install_service() {
   step "Dienst einrichten"
-  cat >/etc/systemd/system/giebelring.service <<UNIT
+  cat >/etc/systemd/system/race-control.service <<UNIT
 [Unit]
-Description=Giebelring Race Control
+Description=Race Control
 After=network.target bluetooth.service
 
 [Service]
@@ -211,38 +211,38 @@ PrivateTmp=true
 WantedBy=multi-user.target
 UNIT
 
-  cat >/usr/local/sbin/giebelring-update <<UPDATE
+  cat >/usr/local/sbin/race-control-update <<UPDATE
 #!/bin/sh
 # Neuesten Stand von GitHub holen, bauen und Race Control neu starten.
-[ "\$(id -u)" -eq 0 ] || { echo "Bitte mit sudo starten: sudo giebelring-update" >&2; exit 1; }
+[ "\$(id -u)" -eq 0 ] || { echo "Bitte mit sudo starten: sudo race-control-update" >&2; exit 1; }
 cd "$APP_DIR" || exit 1
-systemctl stop giebelring
+systemctl stop race-control
 runuser -u $APP_USER -- env HOME="$APP_HOME" PATH="$NODE_DIR/bin:/usr/local/bin:/usr/bin:/bin" ./update.sh --no-start
 result=\$?
-systemctl start giebelring
+systemctl start race-control
 [ \$result -eq 0 ] && echo "Race Control läuft wieder. Seite im Browser neu laden." || echo "Das Update hat nicht geklappt, Meldung siehe oben." >&2
 exit \$result
 UPDATE
-  chmod 755 /usr/local/sbin/giebelring-update
+  chmod 755 /usr/local/sbin/race-control-update
   systemctl daemon-reload
-  systemctl enable giebelring
-  systemctl restart giebelring
+  systemctl enable race-control
+  systemctl restart race-control
   STOPPED=0
 
   if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then
     local net
     for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do
-      ufw allow from "$net" to any port "$PORT" proto tcp comment "Giebelring" >/dev/null
+      ufw allow from "$net" to any port "$PORT" proto tcp comment "Race Control" >/dev/null
     done
   fi
 }
 
 install_kiosk() {
   step "Vollbild-Start einrichten"
-  mkdir -p /etc/giebelring /usr/share/xsessions "$(dirname "$LIGHTDM_CONF")" "$(dirname "$FORCE_KIOSK")" "$(dirname "$POLICIES")"
+  mkdir -p /etc/race-control /usr/share/xsessions "$(dirname "$LIGHTDM_CONF")" "$(dirname "$FORCE_KIOSK")" "$(dirname "$POLICIES")"
 
   # Nur Desktop-Kürzel und Lautstärketasten, kein Menü, keine Fensterrahmen.
-  cat >/etc/giebelring/openbox.xml <<'XML'
+  cat >/etc/race-control/openbox.xml <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_config xmlns="http://openbox.org/3.4/rc">
   <focus><focusNew>yes</focusNew></focus>
@@ -271,25 +271,25 @@ install_kiosk() {
 </openbox_config>
 XML
 
-  cat >/usr/local/bin/giebelring-kiosk <<KIOSK
+  cat >/usr/local/bin/race-control-kiosk <<KIOSK
 #!/bin/sh
 # Sitzung des Benutzers $KIOSK_USER: nur Race Control im Vollbild.
 xset s off -dpms
 xsetroot -solid '#0b0d10'
-openbox --config-file /etc/giebelring/openbox.xml &
+openbox --config-file /etc/race-control/openbox.xml &
 until curl -sf -o /dev/null http://127.0.0.1:$PORT/; do sleep 1; done
 while true; do
   firefox --kiosk http://127.0.0.1:$PORT/
   sleep 1
 done
 KIOSK
-  chmod 755 /usr/local/bin/giebelring-kiosk
+  chmod 755 /usr/local/bin/race-control-kiosk
 
-  cat >/usr/share/xsessions/giebelring.desktop <<'DESKTOP'
+  cat >/usr/share/xsessions/race-control.desktop <<'DESKTOP'
 [Desktop Entry]
-Name=Giebelring
+Name=Race Control
 Comment=Race Control im Vollbild
-Exec=/usr/local/bin/giebelring-kiosk
+Exec=/usr/local/bin/race-control-kiosk
 Type=Application
 DESKTOP
 
@@ -297,24 +297,24 @@ DESKTOP
   # der Kinder-Benutzer nur den Kiosk.
   cat >"$FORCE_KIOSK" <<FORCE
 if [ "\$(id -un)" = "$KIOSK_USER" ]; then
-  exec /usr/local/bin/giebelring-kiosk
+  exec /usr/local/bin/race-control-kiosk
 fi
 FORCE
 
   if [ -f /etc/lightdm/lightdm.conf ] && grep -q '^[[:space:]]*autologin-' /etc/lightdm/lightdm.conf; then
     # Diese Datei hat Vorrang vor unserer: eine dort eingestellte Anmeldung abschalten.
-    [ -e /etc/lightdm/lightdm.conf.vor-giebelring ] || cp /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.vor-giebelring
+    [ -e /etc/lightdm/lightdm.conf.vor-race-control ] || cp /etc/lightdm/lightdm.conf /etc/lightdm/lightdm.conf.vor-race-control
     sed -i 's/^[[:space:]]*autologin-/#&/' /etc/lightdm/lightdm.conf
   fi
   cat >"$LIGHTDM_CONF" <<CONF
 [Seat:*]
 autologin-user=$KIOSK_USER
 autologin-user-timeout=0
-autologin-session=giebelring
+autologin-session=race-control
 CONF
 
   if [ -f "$POLICIES" ] && ! grep -q '"http://127.0.0.1/\*"' "$POLICIES"; then
-    [ -e "$POLICIES.vor-giebelring" ] || cp "$POLICIES" "$POLICIES.vor-giebelring"
+    [ -e "$POLICIES.vor-race-control" ] || cp "$POLICIES" "$POLICIES.vor-race-control"
   fi
   cat >"$POLICIES" <<'JSON'
 {
@@ -349,7 +349,7 @@ check_result() {
   local i
   for i in $(seq 1 30); do
     if curl -sf -o /dev/null "http://127.0.0.1:$PORT/"; then break; fi
-    if [ "$i" -eq 30 ]; then fail "Race Control antwortet nicht. Ursache ansehen mit: journalctl -u giebelring -n 50"; fi
+    if [ "$i" -eq 30 ]; then fail "Race Control antwortet nicht. Ursache ansehen mit: journalctl -u race-control -n 50"; fi
     sleep 1
   done
   curl -sf "http://127.0.0.1:$PORT/api/pin" | grep -q '"enabled": *true' || fail "Die Rennleiter-PIN ist nicht aktiv. Prüfe RACE_PIN in $APP_DIR/.env"
